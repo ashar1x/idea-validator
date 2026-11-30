@@ -1,0 +1,124 @@
+{
+  "_fixture": true,
+  "_label": "FIXTURE DATA — recorded/synthetic model responses. NOT produced by a real model in this session.",
+  "_note": "M9 reads these instead of calling M10 so the thin slice runs offline. Aun replaces this with real scorer output. Every response is validated against DimensionScore and must cite evidence ids.",
+  "ideas": {
+    "idea_lecture_notes": {
+      "demand_pain": {
+        "score": 3.5,
+        "confidence": 0.85,
+        "evidence_ids": ["card_fx01#c0", "card_fx03#c2"],
+        "reason": "Four independent posts describe the same exam-time search problem.",
+        "rubric_version": "demand_pain@v3",
+        "model": "fixture-recording@v0"
+      },
+      "competition": {
+        "score": 3.0,
+        "confidence": 0.7,
+        "evidence_ids": ["card_fx02#c1", "card_fx04#c0"],
+        "reason": "Several note apps exist, but none own topic-level summaries for students.",
+        "rubric_version": "competition@v3",
+        "model": "fixture-recording@v0"
+      },
+      "differentiation": {
+        "score": 3.5,
+        "confidence": 0.75,
+        "evidence_ids": ["card_fx03#c2", "card_fx04#c0"],
+        "reason": "A topic-summary gap is visible in complaints that current tools do not address.",
+        "rubric_version": "differentiation@v3",
+        "model": "fixture-recording@v0"
+      },
+      "feasibility": {
+        "score": 4.0,
+        "confidence": 0.9,
+        "evidence_ids": ["card_fx02#c1"],
+        "reason": "A transcript export plus summary fits the stated hours and Python skills.",
+        "rubric_version": "feasibility@v3",
+        "model": "fixture-recording@v0"
+      },
+      "risk": {
+        "score": 3.5,
+        "confidence": 0.8,
+        "evidence_ids": ["card_fx01#c0"],
+        "reason": "Lecture recordings raise consent questions but no hard legal blocker in the fixture.",
+        "rubric_version": "risk@v3",
+        "model": "fixture-recording@v0"
+      },
+      "learning": {
+        "score": 4.5,
+        "confidence": 0.9,
+        "evidence_ids": ["card_fx02#c1"],
+        "reason": "Exercises retrieval, summarisation and a shippable UI.",
+        "rubric_version": "learning@v3",
+        "model": "fixture-recording@v0"
+      }
+    },
+    "idea_thin_evidence": {
+      "demand_pain": {
+        "score": 2.0,
+        "confidence": 0.4,
+        "evidence_ids": ["card_fx09#c0"],
+        "reason": "Only one old comment supports the problem.",
+        "rubric_version": "demand_pain@v3",
+        "model": "fixture-recording@v0"
+      },
+      "competition": {
+        "score": 2.0,
+        "confidence": 0.4,
+        "evidence_ids": ["card_fx09#c0"],
+        "reason": "Thin evidence; cannot judge competition confidently.",
+        "rubric_version": "competition@v3",
+        "model": "fixture-recording@v0"
+      },
+      "differentiation": {
+        "score": 2.0,
+        "confidence": 0.4,
+        "evidence_ids": ["card_fx09#c0"],
+        "reason": "Thin evidence; no clear gap.",
+        "rubric_version": "differentiation@v3",
+        "model": "fixture-recording@v0"
+      },
+      "feasibility": {
+        "score": 3.0,
+        "confidence": 0.6,
+        "evidence_ids": ["card_fx09#c0"],
+        "reason": "Looks buildable but the estimate is uncertain.",
+        "rubric_version": "feasibility@v3",
+        "model": "fixture-recording@v0"
+      },
+      "risk": {
+        "score": 3.0,
+        "confidence": 0.6,
+        "evidence_ids": ["card_fx09#c0"],
+        "reason": "No blocker visible.",
+        "rubric_version": "risk@v3",
+        "model": "fixture-recording@v0"
+      },
+      "learning": {
+        "score": 3.0,
+        "confidence": 0.6,
+        "evidence_ids": ["card_fx09#c0"],
+        "reason": "Generic learning value.",
+        "rubric_version": "learning@v3",
+        "model": "fixture-recording@v0"
+      }
+    }
+  },
+  "_abstain_examples": {
+    "idea_no_evidence": {
+      "demand_pain": {
+        "score": 4.0,
+        "confidence": 0.9,
+        "evidence_ids": [],
+        "reason": "Claim with no evidence id must abstain.",
+        "rubric_version": "demand_pain@v3",
+        "model": "fixture-recording@v0"
+      }
+    }
+  },
+  "_invalid_examples": {
+    "idea_invalid_json": {
+      "demand_pain": "{\"score\": \"high\", \"confidence\": \"very\"}"
+    }
+  }
+}
