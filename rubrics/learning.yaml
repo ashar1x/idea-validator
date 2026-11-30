@@ -1,0 +1,13 @@
+dimension: learning
+version: 3
+scale: 0-5
+anchors:
+  5: "Teaches most of the student's wanted skills and shows strongly on a CV."
+  3: "Teaches some wanted skills with a demonstrable artefact."
+  1: "Little new learning or portfolio value."
+  0: "No portfolio artefact and no new skills."
+features: [wanted_skill_overlap, artefact_quality]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "Uses Python and React, both on the student's wanted list"
+    expected: {score: 4.5, evidence_ids: []}

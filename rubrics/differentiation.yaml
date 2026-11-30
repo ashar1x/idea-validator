@@ -1,0 +1,13 @@
+dimension: differentiation
+version: 3
+scale: 0-5
+anchors:
+  5: "A clear gap confirmed by complaints that existing products do not address."
+  3: "A plausible gap supported by at least one complaint and one missing feature."
+  1: "Cosmetic difference only."
+  0: "Renamed copy of an existing product."
+features: [gap_count, unaddressed_complaints, novelty]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "Export is slow in every incumbent; no offline mode exists"
+    expected: {score: 4.0, evidence_ids: ["card_8f21#c2"]}

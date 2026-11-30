@@ -1,0 +1,13 @@
+dimension: risk
+version: 3
+scale: 0-5
+anchors:
+  5: "No legal, privacy, safety or platform-dependency concern."
+  3: "Minor dependency on a third-party API with a viable fallback."
+  1: "Serious privacy or platform-dependency concern."
+  0: "Legal or safety blocker."
+features: [legal_blocker, privacy_flags, platform_dependencies]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "Requires scraping a site that forbids it"
+    expected: {score: 0.0, evidence_ids: []}

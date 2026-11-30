@@ -1,0 +1,41 @@
+# M11 rules. Loaded from a ConfigMap in Kubernetes (docs/decisions/0002).
+# Change these values only with a new engine version, a test and an evaluation.
+
+engine_version: m11@v1
+rubrics_version: r5
+profile_weights_version: w1
+
+weights_preset:
+  startup:       { demand_pain: 25, competition: 20, differentiation: 20, feasibility: 15, risk: 15, learning: 5 }
+  portfolio:     { demand_pain: 15, competition: 15, differentiation: 15, feasibility: 25, risk: 10, learning: 20 }
+  course_project: { demand_pain: 10, competition: 10, differentiation: 15, feasibility: 35, risk: 10, learning: 20 }
+
+thresholds:
+  T_go: 70
+  T_no: 50
+  floor: 1.5
+
+confidence:
+  mean_weight: 0.7
+  sources_weight: 0.3
+  sources_cap: 5
+  abstain_below: 0.5
+
+gates:
+  evidence_min_sources: 3
+  evidence_min_platforms: 2
+  duplicate_differentiation_escape: 3
+
+sensitivity:
+  weight_delta_fraction: 0.2
+  weakest_score_delta: 1
+
+challenge:
+  max_score_drop_total: 1.0
+  score_drop_per_objection: 0.5
+  confidence_drop_per_objection: 0.1
+
+# Retrieval quality gate owned by Aun (intentional merge-conflict line group).
+retrieval_gate:
+  min_recall_at_5: 0.75
+  query_set: eval/retrieval/queries.json

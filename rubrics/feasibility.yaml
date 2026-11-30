@@ -1,0 +1,13 @@
+dimension: feasibility
+version: 3
+scale: 0-5
+anchors:
+  5: "Fits the student's hours, skills and compute with large margin."
+  3: "Fits with modest margin; one skill gap can be closed in the available weeks."
+  1: "Requires significantly more hours or skills than the student has."
+  0: "Impossible within the available time, team or compute."
+features: [estimated_hours, available_hours, skill_overlap, compute_fit]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "80h estimate, solo student with 20h available"
+    expected: {score: 1.0, evidence_ids: []}

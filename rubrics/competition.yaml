@@ -1,0 +1,13 @@
+dimension: competition
+version: 3
+scale: 0-5
+anchors:
+  5: "No direct competitors found in the knowledge base; adjacent products are weak."
+  3: "A few direct competitors, none dominant in the target segment."
+  1: "Several strong direct competitors with the same core features."
+  0: "The market is saturated by one or more dominant products."
+features: [n_direct_competitors, competitor_strength, market_growth]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "Three funded incumbents with identical features"
+    expected: {score: 1.5, evidence_ids: ["card_77a1#c0"]}

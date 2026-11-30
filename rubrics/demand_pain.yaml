@@ -1,0 +1,13 @@
+dimension: demand_pain
+version: 3
+scale: 0-5
+anchors:
+  5: "Five or more independent sources on 2+ platforms show the same recurring problem, with growth in the last 6 months."
+  3: "Two or three sources show the problem, no clear growth."
+  1: "A single weak or old mention."
+  0: "No evidence of the problem."
+features: [n_sources, n_platforms, complaint_count, trend_growth]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "4 HN threads and 2 GitHub issues complain about slow export"
+    expected: {score: 4.5, evidence_ids: ["card_8f21#c2"]}

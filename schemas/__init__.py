@@ -1,0 +1,41 @@
+"""Shared contracts package. Import models from here, never from a service."""
+
+from .models import (
+    DIMENSIONS,
+    ContractModel,
+    DimensionScore,
+    EvidenceItem,
+    GateInputs,
+    GateResults,
+    Goal,
+    IdeaCard,
+    Objection,
+    Profile,
+    ScoreRequest,
+    Stability,
+    TraceRecord,
+    Verdict,
+    VerdictKind,
+    VerdictRequest,
+    WhatIfChange,
+)
+
+__all__ = [
+    "DIMENSIONS",
+    "ContractModel",
+    "DimensionScore",
+    "EvidenceItem",
+    "GateInputs",
+    "GateResults",
+    "Goal",
+    "IdeaCard",
+    "Objection",
+    "Profile",
+    "ScoreRequest",
+    "Stability",
+    "TraceRecord",
+    "Verdict",
+    "VerdictKind",
+    "VerdictRequest",
+    "WhatIfChange",
+]
