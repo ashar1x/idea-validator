@@ -1,0 +1,104 @@
+apiVersion: v1
+kind: Service
+metadata: { name: gateway, namespace: idea-validator }
+spec:
+  selector: { app: gateway }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata: { name: verdict, namespace: idea-validator }
+spec:
+  selector: { app: verdict }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata: { name: tool-layer, namespace: idea-validator }
+spec:
+  selector: { app: tool-layer }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata: { name: orchestrator, namespace: idea-validator }
+spec:
+  selector: { app: orchestrator }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata: { name: profile, namespace: idea-validator }
+spec:
+  selector: { app: profile }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata: { name: scouts, namespace: idea-validator }
+spec:
+  selector: { app: scouts }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata: { name: kb, namespace: idea-validator }
+spec:
+  selector: { app: kb }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata: { name: analyst, namespace: idea-validator }
+spec:
+  selector: { app: analyst }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata: { name: ideation, namespace: idea-validator }
+spec:
+  selector: { app: ideation }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata: { name: validators, namespace: idea-validator }
+spec:
+  selector: { app: validators }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata: { name: scorer, namespace: idea-validator }
+spec:
+  selector: { app: scorer }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata: { name: critic, namespace: idea-validator }
+spec:
+  selector: { app: critic }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata: { name: agentops, namespace: idea-validator }
+spec:
+  selector: { app: agentops }
+  ports: [{ port: 8000, targetPort: 8000 }]
+  type: ClusterIP
+---

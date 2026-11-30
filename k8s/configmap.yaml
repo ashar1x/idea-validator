@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: verdict-config
+  namespace: idea-validator
+data:
+  T_go: "70"
+  T_no: "50"
+  floor: "1.5"
+  engine_version: "m11@v1"
+  rubrics_version: "r5"
+  budget_max_cost_usd: "1.00"
+  budget_max_steps: "40"

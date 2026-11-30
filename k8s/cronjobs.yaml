@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: scout-hn, namespace: idea-validator }
+spec:
+  schedule: "0 */6 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: scout
+              image: registry/scouts:abc1234
+              args: ["--source", "hn"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: ingestion, namespace: idea-validator }
+spec:
+  schedule: "0 1 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: ingestion
+              image: registry/ingestion:abc1234
+              args: ["--freshness-check"]
