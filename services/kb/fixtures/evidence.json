@@ -1,0 +1,60 @@
+{
+  "_fixture": true,
+  "_label": "FIXTURE DATA — synthetic, NOT real retrieval output and NOT fetched from any site.",
+  "_note": "Replace this file when M6 (Aun) is implemented. Every response also sets fixture=true so the UI and traces show it is a fixture.",
+  "ideas": {
+    "idea_lecture_notes": {
+      "items": [
+        {
+          "evidence_id": "card_fx01#c0",
+          "card_id": "card_fx01",
+          "quote": "Students say lecture recordings are impossible to search before an exam.",
+          "source": "hackernews",
+          "url": "https://example.com/fixture/hn/1",
+          "retrieved_at": "2026-11-30",
+          "score": 0.91
+        },
+        {
+          "evidence_id": "card_fx02#c1",
+          "card_id": "card_fx02",
+          "quote": "Issue #214: no way to export a transcript with timestamps.",
+          "source": "github",
+          "url": "https://example.com/fixture/gh/214",
+          "retrieved_at": "2026-11-30",
+          "score": 0.88
+        },
+        {
+          "evidence_id": "card_fx03#c2",
+          "card_id": "card_fx03",
+          "quote": "r/college thread: existing note apps transcribe but do not summarise by topic.",
+          "source": "reddit",
+          "url": "https://example.com/fixture/reddit/3",
+          "retrieved_at": "2026-11-30",
+          "score": 0.83
+        },
+        {
+          "evidence_id": "card_fx04#c0",
+          "card_id": "card_fx04",
+          "quote": "Launch feedback asks for offline study mode and cheaper student pricing.",
+          "source": "producthunt",
+          "url": "https://example.com/fixture/ph/4",
+          "retrieved_at": "2026-11-30",
+          "score": 0.79
+        }
+      ]
+    },
+    "idea_thin_evidence": {
+      "items": [
+        {
+          "evidence_id": "card_fx09#c0",
+          "card_id": "card_fx09",
+          "quote": "One old comment mentions a similar tool.",
+          "source": "hackernews",
+          "url": "https://example.com/fixture/hn/9",
+          "retrieved_at": "2026-11-30",
+          "score": 0.41
+        }
+      ]
+    }
+  }
+}
