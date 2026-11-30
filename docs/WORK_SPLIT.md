@@ -13,6 +13,8 @@ The split is exact on both axes that are checked:
 
 Everything else (review load, screenshot count, report page count) is mirrored: every PR authored by one member is reviewed by the other, and the screenshot list is split evenly.
 
+> Honesty note: the **bootstrap scaffold was written by Ashar** (25 commits, `git shortlog -sne main` shows only Ashar). Thin stubs for Aun's modules are marked `STUB` and exist only so the end-to-end path runs; Aun replaces them and authors his own commits. Do not attribute bootstrap commits to Aun.
+
 ## 1. Module ownership
 
 | Unit | Module | Owner | Why this side |

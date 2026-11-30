@@ -1,10 +1,45 @@
-.venv/
-__pycache__/
-*.pyc
+# Secrets and local config
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-out/
 *.egg-info/
+.coverage
+htmlcov/
+
+# Model weights and large artefacts (never commit)
+*.gguf
+*.ggml
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.onnx
+models/
+weights/
+out/
+checkpoints/
+
+# Raw / large data dumps (fixtures must stay small and labelled)
 data/raw/
+data/dumps/
+*.jsonl.gz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

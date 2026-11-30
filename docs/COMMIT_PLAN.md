@@ -2,14 +2,16 @@
 
 Branch naming: `ashar/<topic>` or `aun/<topic>`; joint work on `joint/<topic>`. `main` is protected: PR only, required reviewer = the *other* member, all checks green. Use conventional commits exactly as listed.
 
+> History note (2026-11-30): the initial scaffold was written by Ashar and is the only history in the repo so far. `git shortlog -sne main` shows 25 commits, all Ashar. The J-series below is therefore marked `bootstrap — Ashar`. **Aun must author every B-series commit himself**; nobody fabricates his authorship.
+
 Commit counts: **Ashar 12**, **Aun 12**, **joint 4** → equal. Every PR gets exactly one review from the other member.
 
 ## Phase 0 — Bootstrap (joint)
 
 | # | Commit message | Author | Branch / PR |
 |:--|:--|:--|:--|
-| J1 | `chore(repo): initialise repository and protect main` | both (co-authored) | `joint/bootstrap` → PR #1 |
-| J2 | `feat(schemas): add shared models and API contracts` | both (co-authored) | `joint/contracts` → PR #2 |
+| J1 | `chore(repo): initialise repository and protect main` | Ashar (bootstrap) | pushed to `main` before protection |
+| J2 | `feat(schemas): add shared models and API contracts` | Ashar (bootstrap) | pushed to `main` before protection |
 
 Screenshot checkpoint after J1: **protected main** and **PR #1 with required checks visible** (owner: Ashar).
 
@@ -68,11 +70,11 @@ After Jenkins is wired: **green Jenkins** and deliberately **failing Jenkins** (
 
 | # | Commit message | Author | Branch / PR |
 |:--|:--|:--|:--|
-| J3 | `chore(integration): wire thin end-to-end path and smoke test` | both (co-authored) | `joint/integration` → PR #21 |
+| J3 | `chore(integration): wire thin end-to-end path and smoke test` | Ashar | `ashar/thin-slice` → PR #21 |
 | A10 | `docs(report): add verdict design, AgenticOps, platform and limits` | Ashar | `ashar/report` → PR #22 |
 | B10 | `docs(report): add knowledge base, fine-tuning and ethics sections` | Aun | `aun/report` → PR #23 |
-| J4 | `docs(submission): merge report, AI log, contribution table and ADRs` | both (co-authored) | `joint/submission` → PR #24 |
-| J5 | `docs(spec): add project description and setup guide` | both (co-authored, neutral team commit) | `joint/spec` → PR #25 |
+| J4 | `docs(submission): merge report, AI log, contribution table and ADRs` | both, each authoring their own edits | `joint/submission` → PR #24 |
+| J5 | `docs(spec): add project description and setup guide` | Ashar (bootstrap) | pushed with the scaffold |
 
 Screenshot checkpoints after J3: **Discover results**, **what-if version 2**, **trace**, **dashboard**, **drift report** (owner: Ashar).
 
