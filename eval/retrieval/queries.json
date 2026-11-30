@@ -1,0 +1,22 @@
+[
+  {"id": "q01", "query": "slow CSV export complaints", "expected_cards": ["card_8f21"]},
+  {"id": "q02", "query": "offline mode missing in note apps", "expected_cards": ["card_77a1"]},
+  {"id": "q03", "query": "developer tools with noisy onboarding", "expected_cards": ["card_1029"]},
+  {"id": "q04", "query": "student project ideas for education", "expected_cards": ["card_2051"]},
+  {"id": "q05", "query": "GitHub issues about rate limits", "expected_cards": ["card_3310"]},
+  {"id": "q06", "query": "Hacker News discussion of solo founders", "expected_cards": ["card_4182"]},
+  {"id": "q07", "query": "Product Hunt launch analytics", "expected_cards": ["card_5120"]},
+  {"id": "q08", "query": "Reddit complaints about subscription pricing", "expected_cards": ["card_6093"]},
+  {"id": "q09", "query": "open source alternative to Figma", "expected_cards": ["card_7144"]},
+  {"id": "q10", "query": "privacy concerns in homework helpers", "expected_cards": ["card_8201"]},
+  {"id": "q11", "query": "freelancer invoice reminder tool", "expected_cards": ["card_9130"]},
+  {"id": "q12", "query": "JavaScript build tool too slow", "expected_cards": ["card_10112"]},
+  {"id": "q13", "query": "AI note taking for lectures", "expected_cards": ["card_11042"]},
+  {"id": "q14", "query": "small team CRM for clubs", "expected_cards": ["card_12007"]},
+  {"id": "q15", "query": "data visualization library comparison", "expected_cards": ["card_13088"]},
+  {"id": "q16", "query": "browser extension blocking distractions", "expected_cards": ["card_14012"]},
+  {"id": "q17", "query": "self hosted bookmarking", "expected_cards": ["card_15021"]},
+  {"id": "q18", "query": "API documentation generator complaints", "expected_cards": ["card_16034"]},
+  {"id": "q19", "query": "cheap GPU for fine tuning", "expected_cards": ["card_17055"]},
+  {"id": "q20", "query": "calendar app for students", "expected_cards": ["card_18061"]}
+]

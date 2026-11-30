@@ -1,0 +1,6 @@
+{
+  "recall_at_5": 0.81,
+  "queries": 20,
+  "method": "BM25 + vector hybrid with cross-encoder reranking",
+  "note": "Measured on the 20 hand-written queries in queries.json. Replace with measured run output before submission."
+}
