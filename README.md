@@ -33,12 +33,13 @@ screenshots/ evidence with one-line captions
 python -m venv .venv && . .venv/Scripts/activate   # Windows
 pip install -r requirements-dev.txt
 cp .env.example .env                              # fill locally, never commit
-docker compose up --build
-pytest -q                                         # verdict + retrieval gates
+python scripts/thin_slice_check.py                # thin slice, no Docker required
+docker compose up --build                         # or run the stack in Docker
+pytest -q                                         # unit + contract tests
 ruff check . && mypy schemas services jobs
 ```
 
-Services are reachable on `http://localhost:8000` via the gateway. Every service exposes `/health`, `/ready` and `/metrics`.
+Services are reachable on `http://localhost:8000` via the gateway. Every service exposes `/health`, `/ready` and `/metrics`. See `docs/THIN_SLICE.md` for what runs today, which responses are fixture data, and how to explain each piece in the viva.
 
 ## Kubernetes
 
@@ -56,4 +57,9 @@ CI: `.github/workflows/pr-checks.yml` runs on every PR and its checks are requir
 
 ## Status
 
-Thin end-to-end scaffold: contracts, deterministic verdict engine with unit tests, all service skeletons with health/ready, Dockerfiles, compose, CI, Jenkins and Kubernetes manifests. Module implementations are filled in per `docs/COMMIT_PLAN.md`.
+Working thin vertical slice: gateway → orchestrator → KB (fixture) → four scorers (fixture
+recordings) → deterministic verdict engine → append-only trace, with a verdict-card UI.
+Verified by `scripts/thin_slice_check.py` (also a CI step). Contracts, Dockerfiles,
+compose, CI, Jenkins and Kubernetes manifests are in place; modules beyond the slice are
+filled in per `docs/COMMIT_PLAN.md`. All retrieval and model output in the slice is
+labelled FIXTURE data.
