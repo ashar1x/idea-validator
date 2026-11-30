@@ -9,7 +9,7 @@ The split is exact on both axes that are checked:
 
 - **Module units:** 16 total (M1–M14 plus the two sub-modules M6i and M10t) → **8 each**.
 - **Deliverable packs:** 4 packs → **2 each**.
-- **Joint items:** 4 items → **co-owned by both** (co-authored commits / one commit per member on the same item).
+- **Joint items:** 5 items → **co-owned by both** (co-authored commits / one commit per member on the same item).
 
 Everything else (review load, screenshot count, report page count) is mirrored: every PR authored by one member is reviewed by the other, and the screenshot list is split evenly.
 
@@ -56,6 +56,7 @@ Aun = M2, M4, M5, M6, M6i, M8, M10, M10t = **8**.
 | J2 | Shared JSON/Pydantic schemas and API contracts (`schemas/`), rubric and config file formats. Both members may commit; review required from the other. |
 | J3 | End-to-end thin-path integration and smoke test on Kubernetes after both halves land. |
 | J4 | Final packaging: report merge, AI-usage log, signed contribution table, ADR merge, submission checklist. |
+| J5 | The two supplied specification documents (`Project.md`, `Project_Guide.md`) kept in git as the source of truth. |
 
 ## 4. Contract boundary (how the halves meet)
 

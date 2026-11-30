@@ -72,6 +72,7 @@ After Jenkins is wired: **green Jenkins** and deliberately **failing Jenkins** (
 | A10 | `docs(report): add verdict design, AgenticOps, platform and limits` | Ashar | `ashar/report` → PR #22 |
 | B10 | `docs(report): add knowledge base, fine-tuning and ethics sections` | Aun | `aun/report` → PR #23 |
 | J4 | `docs(submission): merge report, AI log, contribution table and ADRs` | both (co-authored) | `joint/submission` → PR #24 |
+| J5 | `docs(spec): add project description and setup guide` | both (co-authored, neutral team commit) | `joint/spec` → PR #25 |
 
 Screenshot checkpoints after J3: **Discover results**, **what-if version 2**, **trace**, **dashboard**, **drift report** (owner: Ashar).
 
