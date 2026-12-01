@@ -192,7 +192,11 @@ def check_budget(
 ) -> BudgetDecision:
     """Spending above the limit requires an explicit approval flag."""
     config = config or load_config()
-    limit = request.limit_usd if request.limit_usd else float(config["budget"]["limit_usd"])
+    limit = (
+        request.limit_usd
+        if request.limit_usd is not None
+        else float(config["budget"]["limit_usd"])
+    )
     if request.estimated_usd <= limit:
         return BudgetDecision(
             allowed=True,

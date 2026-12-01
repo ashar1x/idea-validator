@@ -185,3 +185,16 @@ def test_budget_above_limit_with_approval_is_allowed() -> None:
     assert result.allowed is True
     assert result.needs_approval is False
     assert "was approved" in result.reason
+
+
+def test_budget_uses_the_configured_limit_when_none_is_given() -> None:
+    result = check_budget(BudgetRequest(estimated_usd=2.5), CONFIG)
+    assert result.allowed is False
+    assert result.needs_approval is True
+    assert "$1.00" in result.reason
+
+
+def test_zero_limit_blocks_any_spend() -> None:
+    result = check_budget(BudgetRequest(estimated_usd=0.01, limit_usd=0.0), CONFIG)
+    assert result.allowed is False
+    assert result.needs_approval is True

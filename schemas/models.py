@@ -239,7 +239,7 @@ class InputRailResult(ContractModel):
 
 class BudgetRequest(ContractModel):
     estimated_usd: float = Field(ge=0)
-    limit_usd: float = Field(default=1.0, ge=0)
+    limit_usd: float | None = Field(default=None, ge=0)
     approved: bool = False
 
 
