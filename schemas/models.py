@@ -198,6 +198,57 @@ class RunResponse(ContractModel):
     events: list[dict[str, Any]] = Field(default_factory=list)
 
 
+class ClaimCheckRequest(ContractModel):
+    claim: str
+    cited_evidence_ids: list[str] = Field(default_factory=list)
+    evidence: list[EvidenceItem] = Field(default_factory=list)
+
+
+class ClaimCheckResult(ContractModel):
+    claim: str
+    supported: bool
+    cited_evidence_ids: list[str] = Field(default_factory=list)
+    missing_evidence_ids: list[str] = Field(default_factory=list)
+    overlap: float = 0.0
+    flags: list[str] = Field(default_factory=list)
+    reason: str = ""
+
+
+class SanitizeRequest(ContractModel):
+    evidence: list[EvidenceItem] = Field(default_factory=list)
+
+
+class SanitizeResult(ContractModel):
+    evidence: list[EvidenceItem] = Field(default_factory=list)
+    flags: list[str] = Field(default_factory=list)
+    removed: int = 0
+    is_data: bool = True
+
+
+class InputRailRequest(ContractModel):
+    text: str
+    max_chars: int = Field(default=4000, ge=1)
+
+
+class InputRailResult(ContractModel):
+    allowed: bool
+    text: str
+    flags: list[str] = Field(default_factory=list)
+    reason: str = ""
+
+
+class BudgetRequest(ContractModel):
+    estimated_usd: float = Field(ge=0)
+    limit_usd: float = Field(default=1.0, ge=0)
+    approved: bool = False
+
+
+class BudgetDecision(ContractModel):
+    allowed: bool
+    needs_approval: bool
+    reason: str = ""
+
+
 class TraceRecord(ContractModel):
     run_id: str
     step_id: int
