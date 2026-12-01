@@ -8,6 +8,7 @@ Template from Guide Section 11.2. Fill one row per significant AI-assisted chang
 | 2026-11-30 | OpenCode agent | Draft shared Pydantic schemas and a deterministic verdict engine with unit tests | Added explicit gate ordering, version fields and sensitivity/what-if logic; tightened evidence requirements | Project.md Section 5 requires gates first and no LLM in the verdict | Ashar |
 | 2026-11-30 | OpenCode agent | Audit the 25 bootstrap commits, rewrite any Aun-authored commits to Ashar, remove false co-author trailers, harden `.gitignore`, add screenshot folder + labels | [Ashar to complete] | [Ashar to complete] | Ashar |
 | 2026-11-30 | OpenCode agent | Build the thin vertical slice (gateway → orchestrator → stub KB → four scorers → verdict → trace) and prove it end to end | [Ashar to complete] | [Ashar to complete] | Ashar |
+| 2026-12-01 | OpenCode agent | Confirm Aun's approval on PR #1, capture the branch-protection and PR-checks screenshots, then open a separate screenshot PR | [Ashar to complete] | [Ashar to complete] | Ashar |
 | — | — | — | — | — | Aun |
 
 ### Review focus for Ashar (history audit session)
@@ -20,5 +21,10 @@ Template from Guide Section 11.2. Fill one row per significant AI-assisted chang
 - Run `python scripts/thin_slice_check.py`; check that both runs say `fixture=True` and that the second says `INSUFFICIENT_EVIDENCE`.
 - `git log --oneline main..ashar/thin-slice` — 11 commits, all `Ashar <24i-3072@students.nuces.edu.pk>`.
 - Confirm no `.env`, weights or traces are tracked: `git ls-files | Select-String -Pattern "\.env$|\.gguf$"`.
+
+### Review focus for Ashar (screenshot session)
+- Open `screenshots/ashar/01-protected-main.png` and confirm it is the live Settings → Branches rule, not a mock.
+- Open `screenshots/ashar/02-pr-checks.png` and confirm PR #1 shows `o0on approved these changes` and `1 check passed` on the same page.
+- Check the filenames against `screenshots/README.md`; do not rename after capture.
 
 
