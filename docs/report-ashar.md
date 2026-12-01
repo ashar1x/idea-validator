@@ -7,6 +7,7 @@ Merge these into the final PDF (max 10 pages, screenshots excluded).
 
 ## Modules and architecture figure
 - Insert the system diagram; refer to `docs/WORK_SPLIT.md` for module ownership.
+- M12: the input rail rejects instruction-like input; fetched text is scrubbed and marked as data; a claim must cite evidence retrieved in the same run; spending above the limit needs explicit approval. Rules live in `config/guardrails.yaml`. Limit: the claim check is lexical, not entailment (ADR 0005).
 
 ## Verdict design
 - Gates: evidence (3 sources / 2 platforms), feasibility (estimate <= available hours), risk (blocker named), duplicate (same-user clone, Differentiation escape at 3).
