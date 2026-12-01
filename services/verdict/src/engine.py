@@ -16,7 +16,9 @@ from schemas.models import (
     GateResults,
     Objection,
     Profile,
+    Stability,
     Verdict,
+    VerdictKind,
     VerdictRequest,
     WhatIfChange,
 )
@@ -136,7 +138,7 @@ def evaluate_gates(
     scores: list[DimensionScore], gates: GateInputs, profile: Profile, cfg: dict[str, Any]
 ) -> tuple[GateResults, list[str]]:
     rules = cfg["gates"]
-    by_dim = score_map(scores)
+    by_dim = {s.dimension: s for s in scores}
     reasons: list[str] = []
 
     evidence_ok = gates.sources >= rules["evidence_min_sources"] and gates.platforms >= rules["evidence_min_platforms"]
@@ -160,8 +162,10 @@ def evaluate_gates(
         )
 
     risk_ok = gates.risk_blocker is None
+    differentiation = by_dim.get("differentiation")
     duplicate_ok = gates.duplicate_product is None or (
-        by_dim["differentiation"].score >= rules["duplicate_differentiation_escape"]
+        differentiation is not None
+        and differentiation.score >= rules["duplicate_differentiation_escape"]
     )
     if not risk_ok:
         reasons.append(f"risk gate failed: {gates.risk_blocker}")
@@ -192,7 +196,7 @@ def overall_confidence(scores: list[DimensionScore], sources: int, cfg: dict[str
     return round(conf["mean_weight"] * mean_conf + conf["sources_weight"] * source_term, 4)
 
 
-def classify(score: float, floors_ok: bool, cfg: dict[str, Any]) -> str:
+def classify(score: float, floors_ok: bool, cfg: dict[str, Any]) -> VerdictKind:
     t = cfg["thresholds"]
     if score >= t["T_go"] and floors_ok:
         return "GO"
@@ -301,6 +305,35 @@ def evaluate_core(
     scores = apply_challenges(request.scores, request.objections, cfg)
     gates, gate_reasons = evaluate_gates(scores, request.gates_input, request.profile, cfg)
     weights = weights_for(request.profile.goal, cfg)
+
+    # A scorer that cannot cite evidence abstains. The engine, not the model,
+    # turns that into INSUFFICIENT_EVIDENCE and never guesses.
+    present = {s.dimension for s in scores}
+    abstained = list(dict.fromkeys([*request.abstained, *[d for d in DIMENSIONS if d not in present]]))
+    if abstained:
+        return Verdict(
+            idea_id=request.idea_id,
+            version=request.version,
+            run_id=request.run_id,
+            verdict="INSUFFICIENT_EVIDENCE",
+            stability="STABLE",
+            score=0.0,
+            confidence=0.0,
+            gates=gates,
+            weights={d: float(weights[d]) for d in DIMENSIONS},
+            thresholds={k: float(v) for k, v in cfg["thresholds"].items()},
+            scores=scores,
+            weakest_dimension=None,
+            what_would_make_go=[],
+            sensitivity={"runs": 0, "flipped": 0},
+            versions={
+                "engine": cfg["engine_version"],
+                "rubrics": cfg["rubrics_version"],
+                "profile_weights": cfg["profile_weights_version"],
+            },
+            reasons=gate_reasons + [f"scorer abstained for: {', '.join(abstained)}"],
+        )
+
     total = weighted_score(scores, weights)
     floors_ok = _floor_ok(scores, cfg)
     verdict = classify(total, floors_ok, cfg)
@@ -318,7 +351,7 @@ def evaluate_core(
         reasons.append(f"confidence {confidence} below abstain threshold")
 
     sensitivity = _sensitivity_runs(request, cfg, scores)
-    stability = "BORDERLINE" if sensitivity["flipped"] else "STABLE"
+    stability: Stability = "BORDERLINE" if sensitivity["flipped"] else "STABLE"
 
     weakest = min(DIMENSIONS, key=lambda d: score_map(scores)[d].confidence)
     result = Verdict(

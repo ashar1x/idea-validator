@@ -1,63 +1,60 @@
-"""M1 Web UI and API Gateway — the only entrance to the system."""
+"""M1 Web UI and API Gateway — thin slice proxy + verdict-card UI."""
 
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import httpx
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
 
 from services.common.app import make_app
+
+ORCHESTRATOR_URL = os.getenv("ORCHESTRATOR_URL", "http://localhost:8002")
+STATIC = Path(__file__).resolve().parents[1] / "static"
 
 app: FastAPI = make_app("M1 Gateway", ready_note="API address is set at runtime")
 
 
-@app.post("/auth/register")
-def register() -> dict:
-    return {"status": "stub", "endpoint": "register"}
+def _proxy(path: str, payload: dict | None = None, method: str = "GET") -> dict:
+    try:
+        with httpx.Client(timeout=30.0) as client:
+            if method == "POST":
+                response = client.post(f"{ORCHESTRATOR_URL}{path}", json=payload)
+            else:
+                response = client.get(f"{ORCHESTRATOR_URL}{path}")
+        response.raise_for_status()
+        return response.json()
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail=f"orchestrator unavailable: {exc}") from exc
 
 
-@app.post("/auth/login")
-def login() -> dict:
-    return {"status": "stub", "endpoint": "login"}
-
-
-@app.get("/profile")
-@app.put("/profile")
-def profile() -> dict:
-    return {"status": "stub", "endpoint": "profile"}
-
-
-@app.post("/discover")
 @app.post("/validate")
-def start_run() -> dict:
-    return {"run_id": "run_stub", "status": "stub"}
+async def validate(request: Request) -> dict:
+    return _proxy("/validate", await request.json(), method="POST")
 
 
 @app.get("/runs/{run_id}")
+def run(run_id: str) -> dict:
+    return _proxy(f"/runs/{run_id}")
+
+
 @app.get("/runs/{run_id}/events")
-def run_status(run_id: str) -> dict:
-    return {"run_id": run_id, "status": "stub", "events": []}
+def events(run_id: str) -> dict:
+    return _proxy(f"/runs/{run_id}/events")
 
 
-@app.post("/runs/{run_id}/answer")
-@app.post("/runs/{run_id}/approve")
-def run_action(run_id: str) -> dict:
-    return {"run_id": run_id, "status": "stub"}
+@app.post("/discover")
+async def discover(request: Request) -> dict:
+    return _proxy("/discover", await request.json(), method="POST")
 
 
-@app.post("/ideas/{idea_id}/challenge")
-@app.post("/ideas/{idea_id}/whatif")
-def idea_action(idea_id: str) -> dict:
-    return {"idea_id": idea_id, "status": "stub"}
+@app.get("/", response_class=FileResponse)
+def index() -> FileResponse:
+    return FileResponse(STATIC / "index.html")
 
 
-@app.get("/ideas")
-@app.get("/compare")
-def history() -> dict:
-    return {"ideas": [], "status": "stub"}
-
-
-@app.get("/", response_class=HTMLResponse)
-def index() -> str:
-    return """<!doctype html><html><head><title>Idea Validator</title></head>
-<body><h1>Idea Generator with Go / No-Go</h1>
-<p>Profile · Discover · Validate · Verdict card · Challenge · What-if · History</p>
-<p><a href="/health">health</a> · <a href="/ready">ready</a> · <a href="/metrics">metrics</a></p>
-</body></html>"""
+@app.get("/healthz")
+def healthz() -> dict:
+    return {"status": "ok"}

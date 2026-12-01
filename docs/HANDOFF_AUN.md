@@ -2,6 +2,26 @@
 
 This is your half of the project. It is **exactly 50%** of the work: 8 module units (M2, M4, M5, M6, M6i, M8, M10, M10t) + deliverable packs D3 and D4 + equal share of joint items J1–J4. Ashar owns the other 8 modules (M1, M3, M7, M9, M11, M12, M13, M14) and packs D1/D2. See `docs/WORK_SPLIT.md` for the authoritative table.
 
+## Start here
+
+```powershell
+git clone https://github.com/ashar1x/idea-validator.git
+cd idea-validator
+git checkout main && git pull
+python -m venv .venv; . .venv/Scripts/activate
+python -m pip install -r requirements-dev.txt
+python -m pytest -q                     # 21 tests, expected green
+python scripts/thin_slice_check.py      # end-to-end slice, expected PASS
+git checkout -b aun/kb-hybrid-search
+```
+
+The slice currently runs with a **STUB M6** at `services/kb` reading
+`services/kb/fixtures/evidence.json` (synthetic, `fixture: true`). Your first task
+replaces that stub. Keep the contract exactly: `POST /search` takes
+`SearchRequest` and returns `SearchResponse` with `EvidenceItem` entries whose
+`evidence_id` is `card_id#chunk`. The evaluator's evidence rule drops any id that
+was not returned by `/search`, so stable ids are not optional.
+
 ## Ground rules
 
 1. Work only on branches named `aun/<topic>` (e.g. `aun/kb-hybrid-search`). Never push to `main`.

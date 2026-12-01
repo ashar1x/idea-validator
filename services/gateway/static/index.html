@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Idea Validator — Go / No-Go</title>
+  <style>
+    :root { --bg:#0f1220; --panel:#181c2e; --line:#2a3050; --text:#e8ebff; --muted:#9aa3c7; --go:#37d67a; --pivot:#ffb020; --nogo:#ff5c5c; --ins:#8b95c9; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: ui-sans-serif, system-ui, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:22px 28px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; }
+    header h1 { margin:0; font-size:20px; letter-spacing:.2px; }
+    header span { color:var(--muted); font-size:13px; }
+    main { max-width:1080px; margin:0 auto; padding:24px; display:grid; gap:20px; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:#0d1020; color:var(--text); border:1px solid var(--line); border-radius:9px; padding:10px; font:inherit; }
+    textarea { min-height:84px; resize:vertical; }
+    .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; }
+    button { margin-top:16px; background:#5b7cfa; color:white; border:0; border-radius:10px; padding:12px 20px; font-weight:600; cursor:pointer; }
+    button:disabled { opacity:.5; cursor:progress; }
+    .banner { border:1px dashed #d19a2b; color:#ffd27a; background:#2a220d; padding:10px 14px; border-radius:10px; font-size:13px; }
+    .verdict-head { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+    .badge { font-size:22px; font-weight:800; padding:8px 16px; border-radius:10px; letter-spacing:.5px; }
+    .GO { background:rgba(55,214,122,.15); color:var(--go); border:1px solid var(--go); }
+    .PIVOT { background:rgba(255,176,32,.15); color:var(--pivot); border:1px solid var(--pivot); }
+    .NO-GO { background:rgba(255,92,92,.15); color:var(--nogo); border:1px solid var(--nogo); }
+    .INSUFFICIENT_EVIDENCE { background:rgba(139,149,201,.15); color:var(--ins); border:1px solid var(--ins); }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
+    .bar { height:8px; background:#0d1020; border-radius:6px; overflow:hidden; min-width:90px; }
+    .bar > i { display:block; height:100%; background:linear-gradient(90deg,#5b7cfa,#37d67a); }
+    .muted { color:var(--muted); }
+    .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); margin-left:8px; }
+    code { background:#0d1020; border:1px solid var(--line); padding:1px 5px; border-radius:5px; font-size:12px; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    @media (max-width:820px) { .grid, .two { grid-template-columns:1fr; } }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Idea Generator with Go / No-Go</h1>
+  <span>Validate · thin slice · verdict is decided by M11, never by the model</span>
+</header>
+<main>
+  <section class="panel">
+    <div class="banner">FIXTURE DATA: the knowledge base and scorer responses in this slice are synthetic recordings, clearly labelled. Replace by implementing M6 and M10.</div>
+    <div class="grid">
+      <div><label for="idea_id">Demo idea</label>
+        <select id="idea_id">
+          <option value="idea_lecture_notes">Lecture notes search (4 sources)</option>
+          <option value="idea_thin_evidence">Thin evidence (1 source)</option>
+        </select>
+      </div>
+      <div><label for="goal">Goal</label>
+        <select id="goal">
+          <option value="portfolio">Portfolio</option>
+          <option value="startup">Startup</option>
+          <option value="course_project">Course project</option>
+        </select>
+      </div>
+      <div><label for="estimate">Estimated build hours</label><input id="estimate" type="number" value="60" /></div>
+      <div><label for="hours">Hours / week</label><input id="hours" type="number" value="10" /></div>
+      <div><label for="weeks">Weeks available</label><input id="weeks" type="number" value="12" /></div>
+      <div><label for="team">Team size</label><input id="team" type="number" value="1" /></div>
+      <div><label for="risk">Risk blocker (optional)</label><input id="risk" placeholder="e.g. no consent for recordings" /></div>
+      <div><label for="duplicate">Duplicate product (optional)</label><input id="duplicate" placeholder="e.g. ExistingApp" /></div>
+      <div><label for="idea">Idea</label><textarea id="idea">A study app that transcribes lecture recordings and summarises them by exam topic.</textarea></div>
+    </div>
+    <button id="run">Validate idea</button>
+    <span id="status" class="muted"></span>
+  </section>
+
+  <section id="result" class="hidden"></section>
+</main>
+
+<script>
+const DIMENSIONS = [
+  ["demand_pain","Demand & pain"],["competition","Competition"],["differentiation","Differentiation"],
+  ["feasibility","Feasibility"],["risk","Risk"],["learning","Learning & portfolio"]
+];
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function run() {
+  const btn = document.getElementById("run");
+  const status = document.getElementById("status");
+  btn.disabled = true; status.textContent = " running…";
+  const body = {
+    idea: document.getElementById("idea").value,
+    idea_id: document.getElementById("idea_id").value,
+    estimated_hours: Number(document.getElementById("estimate").value),
+    risk_blocker: document.getElementById("risk").value || null,
+    duplicate_product: document.getElementById("duplicate").value || null,
+    profile: {
+      user_id: "u_demo",
+      skills: ["python", "react"],
+      hours_per_week: Number(document.getElementById("hours").value),
+      weeks_available: Number(document.getElementById("weeks").value),
+      team_size: Number(document.getElementById("team").value),
+      compute: "laptop",
+      goal: document.getElementById("goal").value,
+      interests: ["education"]
+    }
+  };
+  try {
+    const response = await fetch("/validate", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
+    const run = await response.json();
+    if (!response.ok) throw new Error(run.detail || "request failed");
+    render(run);
+    status.textContent = ` run ${run.run_id}`;
+  } catch (error) {
+    status.textContent = " " + error.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function render(run) {
+  const root = document.getElementById("result");
+  const v = run.verdict;
+  root.classList.remove("hidden");
+  if (!v) { root.innerHTML = `<div class="panel"><b>Run failed.</b> ${esc(run.message)}</div>`; return; }
+  const gates = Object.entries(v.gates).map(([k,g]) =>
+    `<tr><td>${esc(k)}</td><td style="color:${g==="pass"?"var(--go)":"var(--nogo)"}">${esc(g)}</td></tr>`).join("");
+  const scores = v.scores.map(s => {
+    const label = (DIMENSIONS.find(d => d[0] === s.dimension) || [s.dimension, s.dimension])[1];
+    const width = Math.max(0, Math.min(100, (s.score / 5) * 100));
+    return `<tr>
+      <td>${esc(label)}</td>
+      <td><div class="bar"><i style="width:${width}%"></i></div></td>
+      <td>${Number(s.score).toFixed(2)} / 5</td>
+      <td>${Number(s.confidence).toFixed(2)}</td>
+      <td>${(s.evidence_ids||[]).map(id => `<code>${esc(id)}</code>`).join(" ") || "<span class='muted'>abstain</span>"}</td>
+      <td class="muted">${esc(s.reason)}</td>
+    </tr>`;
+  }).join("");
+  const weights = DIMENSIONS.map(([k,label]) => `<tr><td>${esc(label)}</td><td>${esc(v.weights[k])}</td></tr>`).join("");
+  const whatif = (v.what_would_make_go||[]).length
+    ? v.what_would_make_go.map(w => `<li>${esc(w.change)} → score ${esc(w.new_score)} (${esc(w.new_verdict)}${w.stable?", stable":""})</li>`).join("")
+    : `<li class="muted">No change needed, or the change is blocked by a hard gate.</li>`;
+
+  root.innerHTML = `
+    <div class="panel">
+      ${run.fixture ? `<div class="banner">FIXTURE: ${esc(run.message)}</div>` : ""}
+      <div class="verdict-head">
+        <div class="badge ${esc(v.verdict)}">${esc(v.verdict)}</div>
+        <div><div class="muted">Score</div><div style="font-size:24px">${Number(v.score).toFixed(1)} / 100</div></div>
+        <div><div class="muted">Confidence</div><div style="font-size:24px">${Number(v.confidence).toFixed(2)}</div></div>
+        <div><div class="muted">Stability</div><div style="font-size:20px">${esc(v.stability)}</div></div>
+        <div><div class="muted">Weakest dimension</div><div style="font-size:16px">${esc(v.weakest_dimension || "—")}</div></div>
+        <span class="pill">engine ${esc(v.versions.engine)}</span>
+        <span class="pill">rubrics ${esc(v.versions.rubrics)}</span>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel"><h3>Hard gates</h3><table>${gates}</table>
+        <p class="muted">Gates are checked before the score; a failed gate decides the verdict.</p></div>
+      <div class="panel"><h3>Weights (goal preset)</h3><table>${weights}</table>
+        <p class="muted">Thresholds: T_go ${esc(v.thresholds.T_go)} · T_no ${esc(v.thresholds.T_no)} · floor ${esc(v.thresholds.floor)}</p></div>
+    </div>
+    <div class="panel"><h3>Six dimension scores</h3>
+      <table><thead><tr><th>Dimension</th><th>Score</th><th>Value</th><th>Conf.</th><th>Evidence</th><th>Reason</th></tr></thead>
+      <tbody>${scores}</tbody></table>
+    </div>
+    <div class="two">
+      <div class="panel"><h3>What would make this GO?</h3><ul>${whatif}</ul></div>
+      <div class="panel"><h3>Why this verdict</h3><ul>${(v.reasons||[]).map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>
+    </div>`;
+}
+
+document.getElementById("run").addEventListener("click", run);
+</script>
+</body>
+</html>

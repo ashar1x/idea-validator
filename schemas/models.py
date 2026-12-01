@@ -107,6 +107,7 @@ class VerdictRequest(ContractModel):
     run_id: str = ""
     profile: Profile
     scores: list[DimensionScore]
+    abstained: list[str] = Field(default_factory=list)
     gates_input: GateInputs = Field(default_factory=GateInputs)
     objections: list[Objection] = Field(default_factory=list)
     config: dict[str, Any] = Field(default_factory=dict)
@@ -143,6 +144,58 @@ class Verdict(ContractModel):
     sensitivity: dict[str, int] = Field(default_factory=dict)
     versions: dict[str, str] = Field(default_factory=dict)
     reasons: list[str] = Field(default_factory=list)
+
+
+class SearchFilters(ContractModel):
+    source: str | None = None
+    niche: str | None = None
+    after: str | None = None
+    before: str | None = None
+
+
+class SearchRequest(ContractModel):
+    query: str = ""
+    idea_id: str | None = None
+    filters: SearchFilters = Field(default_factory=SearchFilters)
+    limit: int = 10
+
+
+class SearchResponse(ContractModel):
+    items: list[EvidenceItem] = Field(default_factory=list)
+    fixture: bool = False
+    note: str = ""
+
+
+class ValidateRequest(ContractModel):
+    idea: str
+    idea_id: str = "idea_demo"
+    profile: Profile
+    estimated_hours: float = 60
+    risk_blocker: str | None = None
+    duplicate_product: str | None = None
+    version: int = 1
+
+
+class ValidatorRequest(ContractModel):
+    idea_id: str
+    idea: str
+    evidence: list[EvidenceItem] = Field(default_factory=list)
+
+
+class ValidatorResponse(ContractModel):
+    scores: list[DimensionScore] = Field(default_factory=list)
+    agents: list[str] = Field(default_factory=list)
+    abstained: list[str] = Field(default_factory=list)
+    trace: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class RunResponse(ContractModel):
+    run_id: str
+    status: str
+    verdict: Verdict | None = None
+    fixture: bool = False
+    message: str = ""
+    events: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class TraceRecord(ContractModel):

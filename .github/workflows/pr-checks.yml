@@ -14,14 +14,14 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Lint and type checks
         run: ruff check . && mypy schemas services jobs
-      - name: Verdict engine unit tests
-        run: pytest services/verdict -q
-      - name: Retrieval quality gate
-        run: pytest eval/retrieval -q
+      - name: Unit and contract tests
+        run: pytest -q
+      - name: Thin slice end-to-end (fixture data)
+        run: python scripts/thin_slice_check.py
       - name: Docker build (verdict)
         run: docker build -f services/verdict/Dockerfile -t verdict:${{ github.sha }} .
       - name: Image scan
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: verdict:${{ github.sha }}
           exit-code: "1"
