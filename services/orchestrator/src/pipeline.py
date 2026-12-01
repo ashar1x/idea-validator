@@ -17,6 +17,8 @@ from schemas.models import (
     DimensionScore,
     EvidenceItem,
     GateInputs,
+    InputRailResult,
+    SanitizeResult,
     TraceRecord,
     ValidateRequest,
     Verdict,
@@ -27,6 +29,7 @@ KB_URL = os.getenv("KB_URL", "http://localhost:8001")
 VALIDATORS_URL = os.getenv("VALIDATORS_URL", "http://localhost:8004")
 VERDICT_URL = os.getenv("VERDICT_URL", "http://localhost:8005")
 AGENTOPS_URL = os.getenv("AGENTOPS_URL", "http://localhost:8006")
+CRITIC_URL = os.getenv("CRITIC_URL", "http://localhost:8007")
 
 
 def _trace(client: httpx.Client, record: TraceRecord) -> None:
@@ -57,6 +60,42 @@ def run_validate(request: ValidateRequest, run_id: str, client: httpx.Client | N
         )
         events.append({"step": "intake", "idea_id": request.idea_id})
 
+        # M12 input rail: reject instruction-like or malformed input before spending work.
+        started = time.perf_counter()
+        railed = client.post(f"{CRITIC_URL}/rail", json={"text": request.idea})
+        railed.raise_for_status()
+        rail_result = InputRailResult(**railed.json())
+        _trace(
+            client,
+            TraceRecord(
+                run_id=run_id,
+                step_id=next(steps),
+                agent="critic",
+                kind="decision",
+                tool="input_rail",
+                input=request.idea[:120],
+                output="allow" if rail_result.allowed else "reject",
+                latency_ms=int((time.perf_counter() - started) * 1000),
+                error=None if rail_result.allowed else rail_result.reason,
+            ),
+        )
+        events.append(
+            {
+                "step": "input_rail",
+                "allowed": rail_result.allowed,
+                "flags": rail_result.flags,
+            }
+        )
+        if not rail_result.allowed:
+            return {
+                "run_id": run_id,
+                "status": "failed",
+                "verdict": None,
+                "fixture": False,
+                "message": rail_result.reason,
+                "events": events + [{"step": "done"}],
+            }
+
         started = time.perf_counter()
         search = client.post(
             f"{KB_URL}/search",
@@ -79,6 +118,37 @@ def run_validate(request: ValidateRequest, run_id: str, client: httpx.Client | N
             ),
         )
         events.append({"step": "evidence", "items": len(evidence), "fixture": payload.get("fixture", False)})
+
+        # M12 injection defence: fetched text is data, never instructions.
+        started = time.perf_counter()
+        sanitized = client.post(
+            f"{CRITIC_URL}/sanitize",
+            json={"evidence": [item.model_dump(mode="json") for item in evidence]},
+        )
+        sanitized.raise_for_status()
+        sanitize_result = SanitizeResult(**sanitized.json())
+        evidence = sanitize_result.evidence
+        _trace(
+            client,
+            TraceRecord(
+                run_id=run_id,
+                step_id=next(steps),
+                agent="critic",
+                kind="tool_call",
+                tool="sanitize_evidence",
+                input=f"{len(evidence)} quotes",
+                output=f"removed={sanitize_result.removed} flags={sanitize_result.flags}",
+                latency_ms=int((time.perf_counter() - started) * 1000),
+            ),
+        )
+        events.append(
+            {
+                "step": "sanitize_evidence",
+                "removed": sanitize_result.removed,
+                "blocked": sanitize_result.flags,
+                "is_data": sanitize_result.is_data,
+            }
+        )
 
         started = time.perf_counter()
         scored = client.post(
