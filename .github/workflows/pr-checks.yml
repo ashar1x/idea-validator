@@ -18,6 +18,8 @@ jobs:
         run: pytest -q
       - name: Thin slice end-to-end (fixture data)
         run: python scripts/thin_slice_check.py
+      - name: Niche analysis end-to-end (fixture cards)
+        run: python scripts/niche_analysis_check.py
       - name: Docker build (verdict)
         run: docker build -f services/verdict/Dockerfile -t verdict:${{ github.sha }} .
       - name: Image scan
