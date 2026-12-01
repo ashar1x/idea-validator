@@ -11,6 +11,18 @@ Template from Guide Section 11.2. Fill one row per significant AI-assisted chang
 | 2026-12-01 | OpenCode agent | Confirm Aun's approval on PR #1, capture the branch-protection and PR-checks screenshots, then open a separate screenshot PR | [Ashar to complete] | [Ashar to complete] | Ashar |
 | — | — | — | — | — | Aun |
 
+## M7 analyst session (2026-12-01)
+
+| Date | Tool | What you asked for | What you changed | Why | Member |
+|:--|:--|:--|:--|:--|:--|
+| 2026-12-01 | OpenCode agent | Implement M7 niche clustering, monthly trends and evidence-backed gaps with tests and a no-Docker end-to-end check | [Ashar to complete] | [Ashar to complete] | Ashar |
+
+Review focus for Ashar (M7 session):
+- Read `services/analyst/src/niches.py` and `docs/decisions/0006-lexical-niche-clustering.md`; explain why TF-IDF was chosen and what it cannot merge.
+- Run `python -m pytest services/analyst -q`; confirm the gap test rejects a problem that already has a solution.
+- Run `python scripts/niche_analysis_check.py`; confirm `fixture=True` on the demo route and `fixture=False` on `POST /analyze`.
+- Check `config/analyst.yaml`; all thresholds are visible there, not buried in code.
+
 ### Review focus for Ashar (history audit session)
 - Confirm `git shortlog -sne main` shows only Ashar and that `git log main --pretty=format:"%b"` contains no `Co-authored-by: Aun`.
 - Review `.gitignore` additions: `.env`/`.env.*` (with `!.env.example`), `*.gguf`, `*.safetensors`, `*.pt`, model/weight folders.
