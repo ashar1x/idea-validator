@@ -184,3 +184,22 @@ def test_what_would_make_go_returns_concrete_change():
 def test_deterministic():
     request = make_request()
     assert evaluate(request).model_dump() == evaluate(request).model_dump()
+
+
+def test_abstained_scorer_forces_insufficient_evidence():
+    request = make_request()
+    request = request.model_copy(update={"abstained": ["demand_pain"]})
+    verdict = evaluate(request)
+    assert verdict.verdict == "INSUFFICIENT_EVIDENCE"
+    assert verdict.confidence == 0.0
+    assert any("abstained" in reason for reason in verdict.reasons)
+
+
+def test_missing_dimension_forces_insufficient_evidence():
+    request = make_request()
+    request = request.model_copy(
+        update={"scores": [score for score in request.scores if score.dimension != "risk"]}
+    )
+    verdict = evaluate(request)
+    assert verdict.verdict == "INSUFFICIENT_EVIDENCE"
+    assert any("risk" in reason for reason in verdict.reasons)

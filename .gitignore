@@ -43,3 +43,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# Runtime artefacts produced by running the slice
+traces/

@@ -1,4 +1,8 @@
 # Development only. Deployment target is Kubernetes (see k8s/).
+#
+# Every service listens on 8000 inside the compose network; only the gateway
+# publishes a host port. The thin slice is:
+#   gateway -> orchestrator -> kb (FIXTURE) -> validators (FIXTURE) -> verdict -> agentops
 services:
   postgres:
     image: postgres:16-alpine
@@ -16,11 +20,38 @@ services:
   gateway:
     build: { context: ., dockerfile: services/gateway/Dockerfile }
     ports: ["8000:8000"]
-    environment: { API_ADDRESS: http://orchestrator:8000 }
+    environment:
+      ORCHESTRATOR_URL: http://orchestrator:8000
     depends_on: [orchestrator]
 
   orchestrator:
     build: { context: ., dockerfile: services/orchestrator/Dockerfile }
+    environment:
+      KB_URL: http://kb:8000
+      VALIDATORS_URL: http://validators:8000
+      VERDICT_URL: http://verdict:8000
+      AGENTOPS_URL: http://agentops:8000
+    depends_on: [kb, validators, verdict, agentops]
+
+  kb:
+    build: { context: ., dockerfile: services/kb/Dockerfile }
+
+  validators:
+    build: { context: ., dockerfile: services/validators/Dockerfile }
+
+  verdict:
+    build: { context: ., dockerfile: services/verdict/Dockerfile }
+
+  agentops:
+    build: { context: ., dockerfile: services/agentops/Dockerfile }
+    environment:
+      TRACE_DIR: /app/traces
+    volumes: ["./traces:/app/traces"]
+
+  # ---------------------------------------------------------------------------
+  # Remaining services: buildable skeletons. Their modules are Aun's (M2, M4,
+  # M5, M6i, M8, M10) and are STUBs until he implements them.
+  # ---------------------------------------------------------------------------
   profile:
     build: { context: ., dockerfile: services/profile/Dockerfile }
     depends_on: [postgres, redis]
@@ -28,22 +59,14 @@ services:
     build: { context: ., dockerfile: services/scouts/Dockerfile }
   tools:
     build: { context: ., dockerfile: services/tools/Dockerfile }
-  kb:
-    build: { context: ., dockerfile: services/kb/Dockerfile }
   analyst:
     build: { context: ., dockerfile: services/analyst/Dockerfile }
   ideation:
     build: { context: ., dockerfile: services/ideation/Dockerfile }
-  validators:
-    build: { context: ., dockerfile: services/validators/Dockerfile }
   scorer:
     build: { context: ., dockerfile: services/scorer/Dockerfile }
-  verdict:
-    build: { context: ., dockerfile: services/verdict/Dockerfile }
   critic:
     build: { context: ., dockerfile: services/critic/Dockerfile }
-  agentops:
-    build: { context: ., dockerfile: services/agentops/Dockerfile }
 
 volumes:
   pgdata:
