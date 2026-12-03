@@ -44,16 +44,21 @@ Services are reachable on `http://localhost:8000` via the gateway. Every service
 ## Kubernetes
 
 Choose a local cluster whose CNI enforces NetworkPolicy (Calico or Cilium).
+Every module has a Deployment, a Service, health probes and a non-root
+container. See `docs/PLATFORM.md` for the full runbook.
 
 ```bash
-kubectl apply -f k8s/
+python jobs/validate_manifests.py                 # static contract, no cluster
+./scripts/build_images.sh <tag>                   # one image per module
+./scripts/push_images.sh <tag>
+./scripts/deploy_k8s.sh <tag>                     # apply, set all images, wait
 kubectl get pods -n idea-validator
-kubectl rollout status deploy/gateway -n idea-validator
-kubectl rollout undo deploy/gateway -n idea-validator
+./scripts/smoke_test.sh                           # in-cluster DNS and probes
+./scripts/rollback_k8s.sh gateway                 # kubectl rollout undo
 # NetworkPolicy test: non-M5 curl fails, M5 curl succeeds
 ```
 
-CI: `.github/workflows/pr-checks.yml` runs on every PR and its checks are required on `main`. Jenkins (`Jenkinsfile`) builds, tags by commit SHA, deploys and runs nightly evaluation.
+CI: `.github/workflows/pr-checks.yml` runs on every PR and its checks are required on `main`. Jenkins (`Jenkinsfile`) promotes the merged commit: verify, build by commit SHA, push, deploy, wait for rollout, smoke, and roll back via the `ROLLBACK` parameter. A nightly timer adds the evaluation Job. `python jobs/validate_manifests.py` is the cluster-free proof that the delivery manifests still match the modules.
 
 ## Status
 

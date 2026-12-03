@@ -9,6 +9,7 @@ Template from Guide Section 11.2. Fill one row per significant AI-assisted chang
 | 2026-11-30 | OpenCode agent | Audit the 25 bootstrap commits, rewrite any Aun-authored commits to Ashar, remove false co-author trailers, harden `.gitignore`, add screenshot folder + labels | [Ashar to complete] | [Ashar to complete] | Ashar |
 | 2026-11-30 | OpenCode agent | Build the thin vertical slice (gateway → orchestrator → stub KB → four scorers → verdict → trace) and prove it end to end | [Ashar to complete] | [Ashar to complete] | Ashar |
 | 2026-12-01 | OpenCode agent | Confirm Aun's approval on PR #1, capture the branch-protection and PR-checks screenshots, then open a separate screenshot PR | [Ashar to complete] | [Ashar to complete] | Ashar |
+| 2026-12-01 | OpenCode agent | Turn M14 into a tested delivery pipeline: fix the empty Kubernetes images, add build/push/deploy/rollback scripts, enforce a manifest contract, and rewrite Jenkins and the smoke test | [Ashar to complete] | [Ashar to complete] | Ashar |
 | — | — | — | — | — | Aun |
 
 ## M7 analyst session (2026-12-01)
@@ -38,5 +39,12 @@ Review focus for Ashar (M7 session):
 - Open `screenshots/ashar/01-protected-main.png` and confirm it is the live Settings → Branches rule, not a mock.
 - Open `screenshots/ashar/02-pr-checks.png` and confirm PR #1 shows `o0on approved these changes` and `1 check passed` on the same page.
 - Check the filenames against `screenshots/README.md`; do not rename after capture.
+
+### Review focus for Ashar (platform session)
+- Run `python jobs/validate_manifests.py`; confirm it reports 13 modules, 14 Deployments and 13 Services, then break one image tag in a scratch copy and watch it fail.
+- Read `jobs/validate_manifests.py` and `docs/PLATFORM.md`; be able to say what the checker proves and what it cannot prove without Docker and a cluster.
+- Read `Jenkinsfile`; explain why Actions gates the pull request and Jenkins only promotes the merged commit, and how `ROLLBACK=true` works.
+- Run `pytest jobs -q`; confirm the mutation tests catch a missing probe, a root container and a wrong Service selector.
+- Do not claim a green Jenkins, pods, rollout or rollback screenshot until those exist; the status table in `docs/PLATFORM.md` lists them as unverified.
 
 
