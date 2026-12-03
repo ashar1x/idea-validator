@@ -9,7 +9,7 @@ spec:
     spec:
       containers:
         - name: orchestrator
-          image: registry/
+          image: registry/orchestrator:abc1234
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -29,7 +29,7 @@ spec:
     spec:
       containers:
         - name: profile
-          image: registry/
+          image: registry/profile:abc1234
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -49,7 +49,7 @@ spec:
     spec:
       containers:
         - name: scouts
-          image: registry/
+          image: registry/scouts:abc1234
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -69,7 +69,7 @@ spec:
     spec:
       containers:
         - name: kb
-          image: registry/
+          image: registry/kb:abc1234
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -89,7 +89,7 @@ spec:
     spec:
       containers:
         - name: analyst
-          image: registry/
+          image: registry/analyst:abc1234
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -109,7 +109,7 @@ spec:
     spec:
       containers:
         - name: ideation
-          image: registry/
+          image: registry/ideation:abc1234
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -129,7 +129,7 @@ spec:
     spec:
       containers:
         - name: validators
-          image: registry/
+          image: registry/validators:abc1234
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -149,7 +149,7 @@ spec:
     spec:
       containers:
         - name: scorer
-          image: registry/
+          image: registry/scorer:abc1234
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -169,7 +169,7 @@ spec:
     spec:
       containers:
         - name: critic
-          image: registry/
+          image: registry/critic:abc1234
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -189,7 +189,7 @@ spec:
     spec:
       containers:
         - name: agentops
-          image: registry/
+          image: registry/agentops:abc1234
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
