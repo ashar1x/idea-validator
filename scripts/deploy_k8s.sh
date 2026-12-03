@@ -9,6 +9,16 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 kubectl apply -f k8s/namespace.yaml
+
+# postgres reads its credentials from db-secret; create it once and never
+# overwrite a live password on re-deploy. Values mirror .env.example.
+if ! kubectl get secret db-secret -n "$NAMESPACE" >/dev/null 2>&1; then
+  kubectl create secret generic db-secret -n "$NAMESPACE" \
+    --from-literal=POSTGRES_USER="${POSTGRES_USER:-agentops}" \
+    --from-literal=POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-change-me}" \
+    --from-literal=POSTGRES_DB="${POSTGRES_DB:-agentops}"
+fi
+
 kubectl apply -f k8s/configmap.yaml
 kubectl apply -f k8s/statefulsets.yaml
 kubectl apply -f k8s/deployments.yaml
