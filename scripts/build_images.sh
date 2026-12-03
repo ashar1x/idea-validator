@@ -7,7 +7,7 @@ TAG="${1:-$(git rev-parse --short HEAD)}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-modules="$(python - <<'PY'
+modules="$(python - <<'PY' | tr -d '\r'
 from pathlib import Path
 print("\n".join(sorted(path.parent.name for path in Path("services").glob("*/Dockerfile"))))
 PY

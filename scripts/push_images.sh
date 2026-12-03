@@ -4,7 +4,7 @@ set -euo pipefail
 
 TAG="${1:?usage: push_images.sh <tag>}"
 
-modules="$(python - <<'PY'
+modules="$(python - <<'PY' | tr -d '\r'
 from pathlib import Path
 print("\n".join(sorted(path.parent.name for path in Path("services").glob("*/Dockerfile"))))
 PY
