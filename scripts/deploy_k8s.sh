@@ -3,7 +3,8 @@
 # Safe to re-run: kubectl apply and kubectl set image are idempotent.
 set -euo pipefail
 
-TAG="${1:?usage: deploy_k8s.sh <tag>}"
+TAG="${1:?usage: deploy_k8s.sh <tag> [prefix]}"
+PREFIX="${2:-registry}"
 NAMESPACE="idea-validator"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -39,8 +40,8 @@ for module in $modules; do
   if [ "$module" = "tools" ]; then
     workload="tool-layer"
   fi
-  echo "==> set ${workload} to registry/${module}:${TAG}"
-  kubectl set image "deploy/${workload}" "${workload}=registry/${module}:${TAG}" -n "$NAMESPACE"
+  echo "==> set ${workload} to ${PREFIX}/${module}:${TAG}"
+  kubectl set image "deploy/${workload}" "${workload}=${PREFIX}/${module}:${TAG}" -n "$NAMESPACE"
 done
 
 kubectl rollout status statefulset/postgres -n "$NAMESPACE" --timeout=180s

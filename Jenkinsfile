@@ -19,6 +19,11 @@ pipeline {
       defaultValue: '',
       description: 'Image tag to build and deploy. Empty means the short git commit.'
     )
+    string(
+      name: 'IMAGE_PREFIX',
+      defaultValue: 'registry',
+      description: 'Registry prefix. Use localhost:5000 for the local registry demo.'
+    )
   }
   stages {
     stage('Prepare') {
@@ -29,7 +34,10 @@ pipeline {
             returnStdout: true
           ).trim()
         }
-        echo "tag ${env.TAG}"
+        script {
+          env.IMAGE_PREFIX = params.IMAGE_PREFIX?.trim() ? params.IMAGE_PREFIX.trim() : 'registry'
+        }
+        echo "tag ${env.TAG} registry ${env.IMAGE_PREFIX}"
       }
     }
     stage('Verify') {
@@ -40,19 +48,19 @@ pipeline {
     stage('Build') {
       when { expression { !params.ROLLBACK } }
       steps {
-        sh './scripts/build_images.sh "$TAG"'
+        sh './scripts/build_images.sh "$TAG" "$IMAGE_PREFIX"'
       }
     }
     stage('Push') {
       when { expression { !params.ROLLBACK } }
       steps {
-        sh './scripts/push_images.sh "$TAG"'
+        sh './scripts/push_images.sh "$TAG" "$IMAGE_PREFIX"'
       }
     }
     stage('Deploy') {
       when { expression { !params.ROLLBACK } }
       steps {
-        sh './scripts/deploy_k8s.sh "$TAG"'
+        sh './scripts/deploy_k8s.sh "$TAG" "$IMAGE_PREFIX"'
         sh 'kubectl get pods -n idea-validator'
       }
     }

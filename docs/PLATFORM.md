@@ -77,11 +77,11 @@ python jobs/validate_manifests.py
 python -m pytest jobs -q
 
 # Need Docker
-./scripts/build_images.sh <tag>      # builds all 13 images
-./scripts/push_images.sh <tag>       # pushes them; no rebuild
+./scripts/build_images.sh <tag> [prefix]   # builds all 13 images
+./scripts/push_images.sh <tag> [prefix]    # pushes them; no rebuild
 
 # Need a cluster
-./scripts/deploy_k8s.sh <tag>        # apply manifests, set every image, wait for rollout
+./scripts/deploy_k8s.sh <tag> [prefix]     # apply manifests, set every image, wait for rollout
 ./scripts/smoke_test.sh              # exec into the gateway and call service DNS
 ./scripts/rollback_k8s.sh all        # kubectl rollout undo for every workload
 ./scripts/rollback_k8s.sh gateway    # or one workload
@@ -90,6 +90,11 @@ python -m pytest jobs -q
 `deploy_k8s.sh` applies the namespace, ConfigMap, Postgres, Redis, every
 Deployment and Service, the HPA, the NetworkPolicies and the CronJobs, then sets
 all 13 images to the same tag and waits on each rollout. Re-running it is safe.
+
+The optional `prefix` defaults to `registry`, which is the placeholder used in
+the checked-in manifests and the contract checker. A local demo can pass
+`localhost:5000` to build, push and deploy the same tag through a local registry;
+Jenkins exposes this as the `IMAGE_PREFIX` parameter.
 
 `smoke_test.sh` executes inside the gateway pod instead of curling from the
 Jenkins host. That proves in-cluster DNS and the NetworkPolicy allow rule, not
