@@ -1,33 +1,89 @@
+// M14 delivery pipeline. GitHub Actions proves every pull request; Jenkins
+// promotes one tagged build to Kubernetes and proves the rollout. A failed
+// stage stops the pipeline, so nothing is promoted by accident.
 pipeline {
   agent any
-  environment {
-    TAG = "${env.GIT_COMMIT.take(7)}"
+  options {
+    timestamps()
+    disableConcurrentBuilds()
+    buildDiscarder(logRotator(numToKeepStr: '20'))
+  }
+  parameters {
+    booleanParam(
+      name: 'ROLLBACK',
+      defaultValue: false,
+      description: 'Undo the last rollout for every application workload instead of deploying.'
+    )
+    string(
+      name: 'TAG',
+      defaultValue: '',
+      description: 'Image tag to build and deploy. Empty means the short git commit.'
+    )
   }
   stages {
-    stage('Checkout') { steps { checkout scm } }
+    stage('Prepare') {
+      steps {
+        script {
+          env.TAG = params.TAG?.trim() ? params.TAG.trim() : sh(
+            script: 'git rev-parse --short HEAD',
+            returnStdout: true
+          ).trim()
+        }
+        echo "tag ${env.TAG}"
+      }
+    }
+    stage('Verify') {
+      steps {
+        sh 'python jobs/validate_manifests.py'
+      }
+    }
     stage('Build') {
+      when { expression { !params.ROLLBACK } }
       steps {
-        sh 'docker build -f services/gateway/Dockerfile -t registry/gateway:$TAG .'
-        sh 'docker build -f services/verdict/Dockerfile -t registry/verdict:$TAG .'
+        sh './scripts/build_images.sh "$TAG"'
       }
     }
-    stage('Push') { steps { sh './scripts/push_images.sh $TAG' } }
+    stage('Push') {
+      when { expression { !params.ROLLBACK } }
+      steps {
+        sh './scripts/push_images.sh "$TAG"'
+      }
+    }
     stage('Deploy') {
+      when { expression { !params.ROLLBACK } }
       steps {
-        sh 'kubectl set image deploy/gateway gateway=registry/gateway:$TAG -n idea-validator'
-        sh 'kubectl set image deploy/verdict verdict=registry/verdict:$TAG -n idea-validator'
-        sh 'kubectl rollout status deploy/gateway -n idea-validator'
+        sh './scripts/deploy_k8s.sh "$TAG"'
+        sh 'kubectl get pods -n idea-validator'
       }
     }
-    stage('Smoke') { steps { sh './scripts/smoke_test.sh' } }
+    stage('Rollback') {
+      when { expression { params.ROLLBACK } }
+      steps {
+        sh './scripts/rollback_k8s.sh all'
+        sh 'kubectl get pods -n idea-validator'
+      }
+    }
+    stage('Smoke') {
+      when { expression { !params.ROLLBACK } }
+      steps {
+        sh './scripts/smoke_test.sh'
+      }
+    }
     stage('Eval') {
       when { triggeredBy 'TimerTrigger' }
       steps {
-        sh 'kubectl apply -f k8s/eval-job.yaml && ./scripts/check_eval.sh'
+        sh 'kubectl delete job eval -n idea-validator --ignore-not-found'
+        sh 'kubectl apply -f k8s/eval-job.yaml'
+        sh './scripts/check_eval.sh'
       }
     }
   }
   post {
-    failure { echo 'Pipeline failed, nothing promoted' }
+    success {
+      echo "promoted tag ${env.TAG} to idea-validator"
+    }
+    failure {
+      echo 'Pipeline failed, nothing promoted'
+    }
   }
 }
