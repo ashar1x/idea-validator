@@ -216,3 +216,46 @@ class TraceRecord(ContractModel):
     cache_hit: bool = False
     error: str | None = None
     ts: datetime | None = None
+
+
+# --- M7 Niche and Trend Analyst -------------------------------------------------
+# Kept at the end of the file so the M7 and M12 schema additions do not collide.
+
+TrendKind = Literal["rising", "flat", "saturated"]
+
+
+class NicheGap(ContractModel):
+    """A recurring problem in a niche that no retrieved card appears to solve."""
+
+    gap_id: str
+    niche_id: str
+    statement: str
+    evidence_ids: list[str] = Field(default_factory=list)
+    demand_count: int = 0
+    supply_count: int = 0
+    opportunity: float = 0.0
+    reason: str = ""
+
+
+class NicheSummary(ContractModel):
+    niche_id: str
+    name: str
+    card_ids: list[str] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)
+    total_cards: int = 0
+    trend: TrendKind = "flat"
+    slope_per_month: float = 0.0
+    monthly_counts: dict[str, int] = Field(default_factory=dict)
+
+
+class NicheAnalysisRequest(ContractModel):
+    cards: list[IdeaCard] = Field(default_factory=list)
+
+
+class NicheAnalysisResponse(ContractModel):
+    niches: list[NicheSummary] = Field(default_factory=list)
+    gaps: list[NicheGap] = Field(default_factory=list)
+    fixture: bool = False
+    note: str = ""
+    config_version: str = ""
