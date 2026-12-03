@@ -10,6 +10,7 @@ Template from Guide Section 11.2. Fill one row per significant AI-assisted chang
 | 2026-11-30 | OpenCode agent | Build the thin vertical slice (gateway → orchestrator → stub KB → four scorers → verdict → trace) and prove it end to end | [Ashar to complete] | [Ashar to complete] | Ashar |
 | 2026-12-01 | OpenCode agent | Confirm Aun's approval on PR #1, capture the branch-protection and PR-checks screenshots, then open a separate screenshot PR | [Ashar to complete] | [Ashar to complete] | Ashar |
 | 2026-12-01 | OpenCode agent | Turn M14 into a tested delivery pipeline: fix the empty Kubernetes images, add build/push/deploy/rollback scripts, enforce a manifest contract, and rewrite Jenkins and the smoke test | [Ashar to complete] | [Ashar to complete] | Ashar |
+| 2026-12-01 | OpenCode agent | Implement M12 critic and guardrails and wire the input rail and injection defence into the Validate pipeline | [Ashar to complete] | [Ashar to complete] | Ashar |
 | — | — | — | — | — | Aun |
 
 ## M7 analyst session (2026-12-01)
@@ -46,5 +47,11 @@ Review focus for Ashar (M7 session):
 - Read `Jenkinsfile`; explain why Actions gates the pull request and Jenkins only promotes the merged commit, and how `ROLLBACK=true` works.
 - Run `pytest jobs -q`; confirm the mutation tests catch a missing probe, a root container and a wrong Service selector.
 - Do not claim a green Jenkins, pods, rollout or rollback screenshot until those exist; the status table in `docs/PLATFORM.md` lists them as unverified.
+
+### Review focus for Ashar (M12 critic session)
+- Read `services/critic/src/guardrails.py` and `docs/decisions/0005-lexical-guardrails.md`; be able to say why the claim check is lexical and what it cannot catch.
+- Run `python -m pytest services/critic -q`; the tests show a fabricated citation rejected and a poisoned quote scrubbed.
+- Run `python scripts/thin_slice_check.py`; confirm `input_rail allowed=True` and `sanitize_evidence ... is_data=True` in the printed run.
+- Check `config/guardrails.yaml` — the patterns and the 20% overlap threshold are the tunable rules, not hidden code.
 
 

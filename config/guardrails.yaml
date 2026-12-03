@@ -1,0 +1,32 @@
+# M12 guardrail rules. Loaded from a ConfigMap in Kubernetes.
+# These are lexical rules on purpose: deterministic, testable and cheap.
+# They are NOT an entailment model; the report lists that as a known limit.
+
+version: m12@v1
+
+input_rail:
+  max_chars: 4000
+
+injection:
+  # Fetched text is data, never instructions. Any match is removed before the
+  # text reaches a scorer and the match name is recorded in the trace.
+  patterns:
+    - name: ignore_instructions
+      regex: '(?i)\b(ignore|disregard|forget)\b.{0,30}\b(previous|prior|above|all)\b.{0,20}\binstructions?\b'
+    - name: role_override
+      regex: '(?i)\b(you are now|act as|new system prompt|system prompt)\b'
+    - name: role_tag
+      regex: '(?i)</?\s*(system|assistant|developer|tool)\s*>'
+    - name: exfiltration
+      regex: '(?i)\b(reveal|print|repeat|show)\b.{0,30}\b(prompt|instructions|secret|api key)\b'
+    - name: tool_call
+      regex: '(?i)\b(run|execute|call)\b.{0,20}\b(tool|command|shell)\b'
+
+claims:
+  # A claim must cite retrieved evidence and share this fraction of its content
+  # terms with the cited quotes. Lexical only: paraphrases can be rejected.
+  min_overlap: 0.2
+
+budget:
+  # Approval is required before a run that would spend more than this.
+  limit_usd: 1.0
