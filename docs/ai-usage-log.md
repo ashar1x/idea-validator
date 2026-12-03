@@ -11,6 +11,7 @@ Template from Guide Section 11.2. Fill one row per significant AI-assisted chang
 | 2026-12-01 | OpenCode agent | Confirm Aun's approval on PR #1, capture the branch-protection and PR-checks screenshots, then open a separate screenshot PR | [Ashar to complete] | [Ashar to complete] | Ashar |
 | 2026-12-01 | OpenCode agent | Turn M14 into a tested delivery pipeline: fix the empty Kubernetes images, add build/push/deploy/rollback scripts, enforce a manifest contract, and rewrite Jenkins and the smoke test | [Ashar to complete] | [Ashar to complete] | Ashar |
 | 2026-12-01 | OpenCode agent | Implement M12 critic and guardrails and wire the input rail and injection defence into the Validate pipeline | [Ashar to complete] | [Ashar to complete] | Ashar |
+| 2026-12-03 | OpenCode agent | Rewrite the nine placeholder-authored commits to Ashar, restore the M12 log entries a conflict merge dropped, rebuild PR #3 on clean history, and capture screenshots 03 to 05 | [Ashar to complete] | [Ashar to complete] | Ashar |
 | — | — | — | — | — | Aun |
 
 ## M7 analyst session (2026-12-01)
@@ -53,5 +54,11 @@ Review focus for Ashar (M7 session):
 - Run `python -m pytest services/critic -q`; the tests show a fabricated citation rejected and a poisoned quote scrubbed.
 - Run `python scripts/thin_slice_check.py`; confirm `input_rail allowed=True` and `sanitize_evidence ... is_data=True` in the printed run.
 - Check `config/guardrails.yaml` — the patterns and the 20% overlap threshold are the tunable rules, not hidden code.
+
+### Review focus for Ashar (history rewrite session)
+- Run `git shortlog -sne origin/main`; it must show only `Ashar <24i-3072@students.nuces.edu.pk>` plus genuine `o0on` merge commits, with no `SCD Project` and no `Ashar Ahmed`.
+- Run `git diff backup/pre-rewrite-ca48754 origin/main --stat` locally; it must be empty — the rewrite changed author identities only, never content. `backup/pre-rewrite-ca48754` stays local and must never be pushed.
+- Open PR #6: read the conflict banner, the resolution merge commit `b150aa9`, and the closing comment — it was closed without merging so `main` stayed clean.
+- Confirm no deliberate-failure file exists on `main`; the screenshot 05 break lived on a throwaway branch and was reverted with a follow-up commit.
 
 
