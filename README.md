@@ -46,14 +46,14 @@ Services are reachable on `http://localhost:8000` via the gateway. Every service
 Choose a local cluster whose CNI enforces NetworkPolicy (Calico or Cilium).
 
 ```bash
-kubectl apply -f k8s/
+kubectl apply -f k8s/ --server-side
 kubectl get pods -n idea-validator
 kubectl rollout status deploy/gateway -n idea-validator
 kubectl rollout undo deploy/gateway -n idea-validator
 # NetworkPolicy test: non-M5 curl fails, M5 curl succeeds
 ```
 
-CI: `.github/workflows/pr-checks.yml` runs on every PR and its checks are required on `main`. Jenkins (`Jenkinsfile`) builds, tags by commit SHA, deploys and runs nightly evaluation.
+CI: `.github/workflows/pr-checks.yml` runs on every PR and its checks are required on `main`. Jenkins (`Jenkinsfile`) builds, tags by commit SHA, deploys and runs a nightly evaluation job.
 
 ## Status
 
