@@ -2,7 +2,8 @@
 #
 # Every service listens on 8000 inside the compose network; only the gateway
 # publishes a host port. The thin slice is:
-#   gateway -> orchestrator -> kb (FIXTURE) -> validators (FIXTURE) -> verdict -> agentops
+#   gateway -> orchestrator -> kb (FIXTURE) -> critic -> validators (FIXTURE)
+#           -> verdict -> agentops
 services:
   postgres:
     image: postgres:16-alpine
@@ -31,7 +32,8 @@ services:
       VALIDATORS_URL: http://validators:8000
       VERDICT_URL: http://verdict:8000
       AGENTOPS_URL: http://agentops:8000
-    depends_on: [kb, validators, verdict, agentops]
+      CRITIC_URL: http://critic:8000
+    depends_on: [kb, validators, verdict, agentops, critic]
 
   kb:
     build: { context: ., dockerfile: services/kb/Dockerfile }
@@ -47,6 +49,9 @@ services:
     environment:
       TRACE_DIR: /app/traces
     volumes: ["./traces:/app/traces"]
+
+  critic:
+    build: { context: ., dockerfile: services/critic/Dockerfile }
 
   # ---------------------------------------------------------------------------
   # Remaining services: buildable skeletons. Their modules are Aun's (M2, M4,
@@ -65,8 +70,6 @@ services:
     build: { context: ., dockerfile: services/ideation/Dockerfile }
   scorer:
     build: { context: ., dockerfile: services/scorer/Dockerfile }
-  critic:
-    build: { context: ., dockerfile: services/critic/Dockerfile }
 
 volumes:
   pgdata:

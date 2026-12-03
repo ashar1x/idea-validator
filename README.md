@@ -62,9 +62,9 @@ CI: `.github/workflows/pr-checks.yml` runs on every PR and its checks are requir
 
 ## Status
 
-Working thin vertical slice: gateway → orchestrator → KB (fixture) → four scorers (fixture
-recordings) → deterministic verdict engine → append-only trace, with a verdict-card UI.
-Verified by `scripts/thin_slice_check.py` (also a CI step). Contracts, Dockerfiles,
-compose, CI, Jenkins and Kubernetes manifests are in place; modules beyond the slice are
-filled in per `docs/COMMIT_PLAN.md`. All retrieval and model output in the slice is
-labelled FIXTURE data.
+Working thin vertical slice: gateway → orchestrator → KB (fixture) → critic guardrails
+→ four scorers (fixture recordings) → deterministic verdict engine → append-only trace,
+with a verdict-card UI. Verified by `scripts/thin_slice_check.py` (also a CI step).
+Contracts, Dockerfiles, compose, CI, Jenkins and Kubernetes manifests are in place;
+modules beyond the slice are filled in per `docs/COMMIT_PLAN.md`. All retrieval and model
+output in the slice is labelled FIXTURE data.

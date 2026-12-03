@@ -1,8 +1,9 @@
 """End-to-end check of the thin vertical slice, without Docker.
 
-Starts six real uvicorn servers on free localhost ports:
+Starts seven real uvicorn servers on free localhost ports:
 
-    gateway -> orchestrator -> kb (fixture) -> validators (fixture) -> verdict -> agentops
+    gateway -> orchestrator -> kb (fixture) -> critic -> validators (fixture)
+            -> verdict -> agentops
 
 Then posts one Validate request per demo idea and checks the verdict.
 
@@ -68,6 +69,7 @@ def demo_payload(idea_id: str, idea: str) -> dict:
 def main() -> int:
     ports = {
         "kb": free_port(),
+        "critic": free_port(),
         "validators": free_port(),
         "verdict": free_port(),
         "agentops": free_port(),
@@ -79,6 +81,7 @@ def main() -> int:
     # Environment must be set before the service modules are imported: the
     # orchestrator reads these URLs at import time.
     os.environ["KB_URL"] = f"http://127.0.0.1:{ports['kb']}"
+    os.environ["CRITIC_URL"] = f"http://127.0.0.1:{ports['critic']}"
     os.environ["VALIDATORS_URL"] = f"http://127.0.0.1:{ports['validators']}"
     os.environ["VERDICT_URL"] = f"http://127.0.0.1:{ports['verdict']}"
     os.environ["AGENTOPS_URL"] = f"http://127.0.0.1:{ports['agentops']}"
@@ -88,6 +91,7 @@ def main() -> int:
     import uvicorn
 
     from services.agentops.src.main import app as agentops_app
+    from services.critic.src.main import app as critic_app
     from services.kb.src.main import app as kb_app
     from services.orchestrator.src.main import app as orchestrator_app
     from services.validators.src.main import app as validators_app
@@ -98,6 +102,7 @@ def main() -> int:
 
     apps = {
         "kb": kb_app,
+        "critic": critic_app,
         "validators": validators_app,
         "verdict": verdict_app,
         "agentops": agentops_app,
@@ -153,6 +158,20 @@ def main() -> int:
             print(f"    trace records={len(records)} (append-only JSONL)")
             if len(records) < 5:
                 failures.append(f"expected at least 5 trace records, got {len(records)}")
+
+            events = {event.get("step"): event for event in body.get("events", [])}
+            rail = events.get("input_rail", {})
+            sanitize = events.get("sanitize_evidence", {})
+            print(f"    input_rail allowed={rail.get('allowed')} flags={rail.get('flags')}")
+            print(
+                "    sanitize_evidence "
+                f"removed={sanitize.get('removed')} blocked={sanitize.get('blocked')} "
+                f"is_data={sanitize.get('is_data')}"
+            )
+            if rail.get("allowed") is not True:
+                failures.append("the demo idea should pass M12's input rail")
+            if sanitize.get("is_data") is not True:
+                failures.append("fetched evidence must be marked as data")
 
             print("\n[2] idea_thin_evidence (1 fixture source, must not guess)")
             thin = client.post(
