@@ -29,7 +29,7 @@ kubectl apply -f k8s/hpa.yaml
 kubectl apply -f k8s/networkpolicy.yaml
 kubectl apply -f k8s/cronjobs.yaml
 
-modules="$(python - <<'PY'
+modules="$(python - <<'PY' | tr -d '\r'
 from pathlib import Path
 print("\n".join(sorted(path.parent.name for path in Path("services").glob("*/Dockerfile"))))
 PY

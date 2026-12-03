@@ -8,7 +8,7 @@ PREFIX="${2:-registry}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-modules="$(python - <<'PY'
+modules="$(python - <<'PY' | tr -d '\r'
 from pathlib import Path
 print("\n".join(sorted(path.parent.name for path in Path("services").glob("*/Dockerfile"))))
 PY
