@@ -5,14 +5,14 @@ One line each, matching `docs/SCREENSHOT_PLAN.md`. Capture at the checkpoint pri
 ## Ashar (11)
 1. Protected main — branch protection requires a PR, all checks and one review before merge.
 2. PR with required checks — PR #1 shows every required check green and one approving review.
-3. Merge-conflict PR — the conflicting branches are resolved inside the PR before merge.
+3. Merge-conflict PR — PR #6 shows the conflict and its resolution commits, then was closed unmerged so `main` stayed clean.
 4. Green GitHub Actions — all PR checks pass on the feature branch.
 5. Failing GitHub Actions — a deliberately broken test blocks the merge.
-6. Green Jenkins — build, push, deploy and smoke stages all succeed.
-7. Failing Jenkins — a deliberately broken stage stops the pipeline; nothing is promoted.
-8. All pods running — every workload in idea-validator is Running and Ready.
-9. Rollout — the gateway rolling update completes with maxUnavailable 0.
-10. Rollback — kubectl rollout undo restores the previous gateway image.
+6. Green Jenkins — build #5 shows Verify, Build, Push, Deploy and Smoke green and "promoted tag 18534b0 to idea-validator".
+7. Failing Jenkins — build #4 fails at Verify, skips Build/Push/Deploy/Smoke and prints "Pipeline failed, nothing promoted".
+8. All pods running — all 17 pods in idea-validator are 1/1 Running and Ready.
+9. Rollout — kubectl rollout status reports the gateway rollout to a retagged v2 image completed with maxUnavailable 0.
+10. Rollback — kubectl rollout undo restores gateway to 18534b0 and the rollout status completes.
 11. Dashboard — cost per verdict, latency per agent, cache hits, fallbacks, approvals and blocked injections.
 
 ## Aun (11)

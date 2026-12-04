@@ -12,6 +12,7 @@ Template from Guide Section 11.2. Fill one row per significant AI-assisted chang
 | 2026-12-01 | OpenCode agent | Turn M14 into a tested delivery pipeline: fix the empty Kubernetes images, add build/push/deploy/rollback scripts, enforce a manifest contract, and rewrite Jenkins and the smoke test | [Ashar to complete] | [Ashar to complete] | Ashar |
 | 2026-12-01 | OpenCode agent | Implement M12 critic and guardrails and wire the input rail and injection defence into the Validate pipeline | [Ashar to complete] | [Ashar to complete] | Ashar |
 | 2026-12-03 | OpenCode agent | Rewrite the nine placeholder-authored commits to Ashar, restore the M12 log entries a conflict merge dropped, rebuild PR #3 on clean history, and capture screenshots 03 to 05 | [Ashar to complete] | [Ashar to complete] | Ashar |
+| 2026-12-04 | OpenCode agent | Stand up a Jenkins controller with Docker, Python and kubectl; parameterise the image registry prefix; fix executable bits and Windows CRLF in the delivery scripts; run a real green/failing Jenkins pair; capture screenshots 06 to 10 from the live Jenkins UI and real kubectl windows | [Ashar to complete] | [Ashar to complete] | Ashar |
 | — | — | — | — | — | Aun |
 
 ## M7 analyst session (2026-12-01)
