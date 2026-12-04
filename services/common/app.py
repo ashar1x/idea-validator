@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 
 
-def make_app(title: str, ready_note: str = "ok") -> FastAPI:
+def make_app(title: str, ready_note: str = "ok", add_metrics: bool = True) -> FastAPI:
     app = FastAPI(title=title)
 
     @app.get("/health")
@@ -16,9 +16,11 @@ def make_app(title: str, ready_note: str = "ok") -> FastAPI:
     def ready() -> dict:
         return {"status": "ready", "service": title, "note": ready_note}
 
-    @app.get("/metrics")
-    def metrics() -> dict:
-        return {"service": title, "requests": 0, "cache_hits": 0}
+    if add_metrics:
+
+        @app.get("/metrics")
+        def metrics() -> dict:
+            return {"service": title, "requests": 0, "cache_hits": 0}
 
     return app
 

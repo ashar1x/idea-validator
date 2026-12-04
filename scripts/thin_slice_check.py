@@ -76,7 +76,10 @@ def main() -> int:
         "orchestrator": free_port(),
         "gateway": free_port(),
     }
-    trace_dir = Path(tempfile.mkdtemp(prefix="idea-validator-traces-"))
+    # A caller can keep the traces for the dashboard demo; otherwise use a fresh
+    # temporary directory so a check never reads another run's data.
+    trace_dir = Path(os.getenv("TRACE_DIR") or tempfile.mkdtemp(prefix="idea-validator-traces-"))
+    trace_dir.mkdir(parents=True, exist_ok=True)
 
     # Environment must be set before the service modules are imported: the
     # orchestrator reads these URLs at import time.

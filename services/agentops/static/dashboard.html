@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentOps — run dashboard</title>
+  <link rel="stylesheet" href="/dashboard.css">
+</head>
+<body>
+  <header>
+    <div class="brand">AgentOps <span>M13</span></div>
+    <div>
+      <h1>Run dashboard</h1>
+      <p class="sub">Every number below is derived from append-only trace records, not estimated.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="cards">
+      <article>
+        <h2>Cost per verdict</h2>
+        <div class="big" id="cost">—</div>
+        <p id="cost-note">waiting for traces</p>
+      </article>
+      <article>
+        <h2>Cache hit rate</h2>
+        <div class="big" id="cache">—</div>
+        <p id="cache-note">waiting for traces</p>
+      </article>
+      <article>
+        <h2>Fallbacks</h2>
+        <div class="big" id="fallbacks">—</div>
+        <p>scorer fallback events in the trace</p>
+      </article>
+      <article>
+        <h2>Approvals required</h2>
+        <div class="big" id="approvals">—</div>
+        <p>budget checks that asked for approval</p>
+      </article>
+      <article>
+        <h2>Blocked injections</h2>
+        <div class="big" id="blocked">—</div>
+        <p>input-rail rejects + sanitised quotes</p>
+      </article>
+      <article>
+        <h2>Trace volume</h2>
+        <div class="big" id="volume">—</div>
+        <p id="volume-note">waiting for traces</p>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Latency per agent</h2>
+      <table>
+        <thead><tr><th>Agent</th><th>Mean latency (ms)</th></tr></thead>
+        <tbody id="latency"><tr><td colspan="2">waiting for traces</td></tr></tbody>
+      </table>
+    </section>
+
+    <p class="note" id="note">
+      Fixture KB and deterministic scorer in this run: no hosted model was called, so
+      cost and cache hits are measured zeros, not prices. A zero fallback count means
+      that path was not exercised.
+    </p>
+    <footer id="meta">loading metrics…</footer>
+  </main>
+
+  <script>
+    fetch('/metrics')
+      .then(function (response) { if (!response.ok) throw new Error('HTTP ' + response.status); return response.json(); })
+      .then(function (m) {
+        document.getElementById('cost').textContent = '$' + m.cost_per_verdict.toFixed(6);
+        document.getElementById('cost-note').textContent =
+          m.verdicts + ' verdict decisions, $' + m.cost_usd_total.toFixed(6) + ' total traced cost';
+        document.getElementById('cache').textContent = (m.cache_hit_rate * 100).toFixed(1) + '%';
+        document.getElementById('cache-note').textContent = m.cache_hits + ' hits / ' + m.trace_records + ' records';
+        document.getElementById('fallbacks').textContent = m.fallbacks;
+        document.getElementById('approvals').textContent = m.approvals;
+        document.getElementById('blocked').textContent = m.blocked_injections;
+        document.getElementById('volume').textContent = m.trace_records;
+        document.getElementById('volume-note').textContent = m.runs + ' runs · ' + m.source;
+
+        var body = document.getElementById('latency');
+        body.textContent = '';
+        Object.keys(m.latency_ms_by_agent).forEach(function (agent) {
+          var row = document.createElement('tr');
+          var name = document.createElement('td');
+          var value = document.createElement('td');
+          name.textContent = agent;
+          value.textContent = m.latency_ms_by_agent[agent].toFixed(1);
+          row.appendChild(name);
+          row.appendChild(value);
+          body.appendChild(row);
+        });
+        document.getElementById('meta').textContent =
+          'source: ' + m.source + ' · generated ' + m.generated_at;
+      })
+      .catch(function (error) {
+        document.getElementById('meta').textContent = 'metrics unavailable: ' + error.message;
+      });
+  </script>
+</body>
+</html>

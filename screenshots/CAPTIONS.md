@@ -13,7 +13,7 @@ One line each, matching `docs/SCREENSHOT_PLAN.md`. Capture at the checkpoint pri
 8. All pods running — all 17 pods in idea-validator are 1/1 Running and Ready.
 9. Rollout — kubectl rollout status reports the gateway rollout to a retagged v2 image completed with maxUnavailable 0.
 10. Rollback — kubectl rollout undo restores gateway to 18534b0 and the rollout status completes.
-11. Dashboard — cost per verdict, latency per agent, cache hits, fallbacks, approvals and blocked injections.
+11. Dashboard — real AgentOps `/metrics` from 25 traced records: $0/verdict and 0% cache hits (no hosted model), per-agent latency, 0 fallbacks, 1 approval, 3 blocked injections.
 
 ## Aun (11)
 12. NetworkPolicy test — a non-M5 pod cannot reach the internet while M5 succeeds.
