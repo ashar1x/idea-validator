@@ -10,9 +10,17 @@ cd idea-validator
 git checkout main && git pull
 python -m venv .venv; . .venv/Scripts/activate
 python -m pip install -r requirements-dev.txt
-python -m pytest -q                     # 21 tests, expected green
+python -m pytest -q                     # 62 tests, expected green
 python scripts/thin_slice_check.py      # end-to-end slice, expected PASS
 git checkout -b aun/kb-hybrid-search
+```
+
+If you cloned or fetched before 2026-12-03, the history was rewritten to fix
+placeholder author identities. Discard the old local `main` and resync:
+
+```powershell
+git fetch origin
+git reset --hard origin/main
 ```
 
 The slice currently runs with a **STUB M6** at `services/kb` reading

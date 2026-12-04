@@ -1,10 +1,11 @@
 # M14 — Platform
 
-Status: **implemented and locally verified on 2026-12-01** by
-`python jobs/validate_manifests.py` and `pytest jobs`. Delivery to a real
-cluster is **not yet verified**: Docker Desktop's daemon and a local Kubernetes
-cluster were unavailable on the development machine, so no image was built and
-no rollout or rollback was run. That gap is listed at the end of this page.
+Status: **implemented and verified end to end on 2026-12-04**. The contract
+checker and `pytest jobs` pass, and delivery was proven on a local kind cluster
+(Kubernetes v1.37.0) with a real Jenkins controller: 13 images were built and
+pushed, all 17 pods reached `1/1 Running`, the smoke test passed in-cluster, and
+a gateway rollout and rollback both completed. Screenshots 06–10 come from those
+runs. The only local limitation is the registry route, described below.
 
 ## What is real vs unverified
 
@@ -14,9 +15,9 @@ no rollout or rollback was run. That gap is listed at the end of this page.
 | Pull-request checks | Real | GitHub Actions runs lint, types, tests, the thin slice, niche analysis, a Docker build, an image scan and the manifest contract. |
 | One image per module | Real, checked | 13 module directories each have a Dockerfile and a matching Deployment and Service. |
 | Manifest contract | Real, checked | `jobs/validate_manifests.py` fails if a module loses its workload, probes, non-root user or image tag. |
-| Jenkins delivery | Written, not run | `Jenkinsfile` builds, pushes, deploys, waits for rollout, smokes and supports rollback. No Jenkins controller exists yet. |
-| Kubernetes rollout | Written, not run | Manifests and scripts are complete; no cluster was available to prove a rollout. |
-| Rollback | Written, not run | `scripts/rollback_k8s.sh` calls `kubectl rollout undo`; not yet executed. |
+| Jenkins delivery | Real, run | A local `jenkins/jenkins:lts-jdk17` controller with Docker socket, kubectl and Python ran build #5 at tag `18534b0`: 13 images built and pushed, all workloads deployed, smoke test passed. Build #4 is the deliberate Verify failure with nothing promoted. |
+| Kubernetes rollout | Real, run | `deploy_k8s.sh` completed every rollout on `kind-rahbar`; a gateway rollout to a second (retagged) image also completed with `maxUnavailable: 0`. |
+| Rollback | Real, run | `scripts/rollback_k8s.sh gateway` / `kubectl rollout undo` restored the gateway to `18534b0` and the rollout status completed. |
 
 ## One image per module
 
@@ -105,6 +106,8 @@ just a port-forward on the build machine.
 `Jenkinsfile` parameters:
 
 - `TAG` — image tag; empty means the short git commit.
+- `IMAGE_PREFIX` — registry prefix, default `registry`; use `localhost:5000`
+  for the local registry demo. It is passed to build, push and deploy.
 - `ROLLBACK` — when true, skip build/push/deploy and run the rollback stage.
 
 Stages: **Prepare → Verify → Build → Push → Deploy → Smoke**, with an **Eval**
@@ -142,16 +145,18 @@ has no direct internet path.
 
 | # | Filename | Status |
 |:--|:--|:--|
-| 04 | `04-actions-green.png` | available now from a green pull-request run |
-| 05 | `05-actions-failing.png` | deliberate failing run, still to capture |
-| 06 | `06-jenkins-green.png` | blocked until a Jenkins controller exists |
-| 07 | `07-jenkins-failing.png` | blocked until a Jenkins controller exists |
-| 08 | `08-pods-running.png` | blocked until a Kubernetes cluster exists |
-| 09 | `09-rollout.png` | blocked until a Kubernetes cluster exists |
-| 10 | `10-rollback.png` | blocked until a Kubernetes cluster exists |
+| 04 | `04-actions-green.png` | captured from a green pull-request run |
+| 05 | `05-actions-failing.png` | captured from the deliberate failing run |
+| 06 | `06-jenkins-green.png` | captured from Jenkins build #5 (Pipeline Overview) |
+| 07 | `07-jenkins-failing.png` | captured from Jenkins build #4 (deliberate Verify failure) |
+| 08 | `08-pods-running.png` | captured from a real `kubectl get pods` window |
+| 09 | `09-rollout.png` | captured from a real `kubectl rollout status` window |
+| 10 | `10-rollback.png` | captured from a real `kubectl rollout undo` + status window |
+| 11 | `11-dashboard.png` | pending a real AgentOps run |
 
-`SCREENSHOT CHECKPOINT` is printed in chat when a blocked prerequisite becomes
-available. Do not capture a mocked terminal for these.
+`SCREENSHOT CHECKPOINT` was printed in chat before each capture. 06 and 07 are
+screenshots of the actual Jenkins web UI; 08–10 are screenshots of real
+conhost windows running `kubectl`. None is a mock or a generated image.
 
 ## How to defend it in the viva
 
@@ -169,7 +174,11 @@ checker compares the module directories to Deployments, Services, images,
 probes, security context, compose and Dockerfiles. It caught every workload that
 had an empty `image: registry/` field. It runs in GitHub Actions and in Jenkins.
 
-**What is still unproven?** An actual image build, a real rollout and a real
-rollback. Those need Docker and a CNI that enforces NetworkPolicy. The commands
-and expected output are fixed in advance, and the screenshots will be captured
-only when the cluster exists.
+**What is still local-only?** The `registry:2` container runs on the Docker host
+and the kind node cannot reach it at `localhost:5000`, so the same 13 tags are
+imported into the node's containerd before the Deploy stage. Jenkins really
+pushes those tags to the local registry; the import is a documented local
+workaround, not a simulated rollout. The `v2` used for screenshot 09 is a retag
+of the verified gateway image, not a new build. NetworkPolicy enforcement still
+needs a CNI such as Calico or Cilium; kindnet does not enforce policies, so that
+proof belongs to Aun's screenshot 12 on a compliant cluster.
