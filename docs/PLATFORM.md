@@ -152,11 +152,30 @@ has no direct internet path.
 | 08 | `08-pods-running.png` | captured from a real `kubectl get pods` window |
 | 09 | `09-rollout.png` | captured from a real `kubectl rollout status` window |
 | 10 | `10-rollback.png` | captured from a real `kubectl rollout undo` + status window |
-| 11 | `11-dashboard.png` | pending a real AgentOps run |
+| 11 | `11-dashboard.png` | captured from a local AgentOps dashboard reading real trace JSONL |
 
 `SCREENSHOT CHECKPOINT` was printed in chat before each capture. 06 and 07 are
 screenshots of the actual Jenkins web UI; 08–10 are screenshots of real
 conhost windows running `kubectl`. None is a mock or a generated image.
+
+## AgentOps dashboard
+
+`GET /dashboard` on AgentOps serves a small page that reads `GET /metrics`.
+Those numbers are aggregated from the append-only trace JSONL under `TRACE_DIR`:
+cost per verdict, mean latency per agent, cache-hit rate, fallbacks, approvals
+and blocked injections. Nothing is estimated; a zero means that path was not
+exercised in the recorded runs.
+
+```bash
+TRACE_DIR=traces/demo python scripts/thin_slice_check.py
+TRACE_DIR=traces/demo python scripts/agentops_demo.py
+TRACE_DIR=traces/demo python -m uvicorn services.agentops.src.main:app --port 8013
+```
+
+`agentops_demo.py` calls the real critic `/rail`, `/sanitize` and `/approve`
+endpoints with hostile inputs and records the decisions the service returned.
+The thin slice uses fixture KB and deterministic scorer output and calls no
+hosted model, so cost per verdict is a measured `$0.000000`, not a price.
 
 ## How to defend it in the viva
 

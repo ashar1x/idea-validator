@@ -1,27 +1,33 @@
 """M13 AgenticOps — trace writing and reading (thin slice).
 
 Traces are append-only JSONL under one run id, as required by Guide Section 2.3.
-Replay, budgets, registry, eval and drift land in the next commits.
+The dashboard reads the same records through ``/metrics``; it reports only what
+was actually traced, and says so when a path was never exercised.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse, Response
 
 from schemas.models import TraceRecord
 from services.common.app import make_app
 
 TRACE_DIR = Path(os.getenv("TRACE_DIR", "traces"))
 TRACE_DIR.mkdir(parents=True, exist_ok=True)
+STATIC = Path(__file__).resolve().parents[1] / "static"
 _LOCK = threading.Lock()
 
-app: FastAPI = make_app("M13 AgenticOps", ready_note="trace volume mounted")
+# AgentOps supplies its own trace-backed /metrics instead of the generic one.
+app: FastAPI = make_app("M13 AgenticOps", ready_note="trace volume mounted", add_metrics=False)
 
 
 def _path(run_id: str) -> Path:
@@ -53,18 +59,81 @@ def drift() -> dict:
     return {"status": "STUB", "note": "drift report needs real cards; not measured yet"}
 
 
-@app.get("/metrics")
-def metrics() -> dict:
-    files = list(TRACE_DIR.glob("*.jsonl"))
-    records = 0
-    cache_hits = 0
-    for file in files:
+def records() -> list[dict[str, Any]]:
+    """Every trace record on disk, newest file last."""
+    result: list[dict[str, Any]] = []
+    for file in sorted(TRACE_DIR.glob("*.jsonl")):
         for line in file.read_text(encoding="utf-8").splitlines():
             if not line:
                 continue
-            records += 1
             try:
-                cache_hits += int(bool(json.loads(line).get("cache_hit")))
+                result.append(json.loads(line))
             except json.JSONDecodeError:
                 continue
-    return {"runs": len(files), "trace_records": records, "cache_hits": cache_hits}
+    return result
+
+
+def aggregate(items: list[dict[str, Any]]) -> dict[str, Any]:
+    """Derive dashboard numbers from trace records only.
+
+    A count of zero means the path was not exercised, not that it is free.
+    The dashboard labels fixture and no-model runs so nobody reads a zero cost
+    as a real price.
+    """
+    verdicts = [item for item in items if item.get("tool") == "evaluate"]
+    cost = sum(float(item.get("cost_usd") or 0) for item in items)
+    cache_hits = sum(int(bool(item.get("cache_hit"))) for item in items)
+
+    latencies: dict[str, list[float]] = {}
+    fallbacks = 0
+    approvals = 0
+    blocked = 0
+    for item in items:
+        agent = str(item.get("agent") or "unknown")
+        latencies.setdefault(agent, []).append(float(item.get("latency_ms") or 0))
+        text = " ".join(
+            (str(item.get("tool") or ""), str(item.get("output") or ""), str(item.get("error") or ""))
+        ).lower()
+        if "fallback" in text:
+            fallbacks += 1
+        if "approval" in text:
+            approvals += 1
+        output = str(item.get("output") or "").lower()
+        removed = re.search(r"removed=(\d+)", output)
+        if removed:
+            blocked += int(removed.group(1))
+        if item.get("tool") == "input_rail" and output == "reject":
+            blocked += 1
+
+    return {
+        "runs": len(list(TRACE_DIR.glob("*.jsonl"))),
+        "trace_records": len(items),
+        "cache_hits": cache_hits,
+        "cache_hit_rate": round(cache_hits / len(items), 4) if items else 0.0,
+        "verdicts": len(verdicts),
+        "cost_usd_total": round(cost, 6),
+        "cost_per_verdict": round(cost / len(verdicts), 6) if verdicts else 0.0,
+        "latency_ms_by_agent": {
+            agent: round(sum(values) / len(values), 1) for agent, values in sorted(latencies.items())
+        },
+        "fallbacks": fallbacks,
+        "approvals": approvals,
+        "blocked_injections": blocked,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "source": "append-only trace JSONL under TRACE_DIR",
+    }
+
+
+@app.get("/metrics")
+def metrics() -> dict:
+    return aggregate(records())
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard() -> HTMLResponse:
+    return HTMLResponse((STATIC / "dashboard.html").read_text(encoding="utf-8"))
+
+
+@app.get("/dashboard.css")
+def dashboard_css() -> Response:
+    return Response((STATIC / "dashboard.css").read_text(encoding="utf-8"), media_type="text/css")
