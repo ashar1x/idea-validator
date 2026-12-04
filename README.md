@@ -49,14 +49,18 @@ container. See `docs/PLATFORM.md` for the full runbook.
 
 ```bash
 python jobs/validate_manifests.py                 # static contract, no cluster
-./scripts/build_images.sh <tag>                   # one image per module
-./scripts/push_images.sh <tag>
-./scripts/deploy_k8s.sh <tag>                     # apply, set all images, wait
+./scripts/build_images.sh <tag> [prefix]          # one image per module
+./scripts/push_images.sh <tag> [prefix]
+./scripts/deploy_k8s.sh <tag> [prefix]            # apply, set all images, wait
 kubectl get pods -n idea-validator
 ./scripts/smoke_test.sh                           # in-cluster DNS and probes
 ./scripts/rollback_k8s.sh gateway                 # kubectl rollout undo
 # NetworkPolicy test: non-M5 curl fails, M5 curl succeeds
 ```
+
+The optional `prefix` defaults to `registry`, the checked-in placeholder. Use
+`localhost:5000` when pushing to a local registry. The Jenkins `IMAGE_PREFIX`
+parameter passes the same value through all three stages.
 
 CI: `.github/workflows/pr-checks.yml` runs on every PR and its checks are required on `main`. Jenkins (`Jenkinsfile`) promotes the merged commit: verify, build by commit SHA, push, deploy, wait for rollout, smoke, and roll back via the `ROLLBACK` parameter. A nightly timer adds the evaluation Job. `python jobs/validate_manifests.py` is the cluster-free proof that the delivery manifests still match the modules.
 

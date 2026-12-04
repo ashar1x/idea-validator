@@ -16,7 +16,7 @@ spec:
           resources:
             requests: { cpu: 50m, memory: 96Mi }
             limits: { cpu: 300m, memory: 192Mi }
-          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false }
+          securityContext: { runAsNonRoot: true, runAsUser: 1000, allowPrivilegeEscalation: false }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -36,7 +36,7 @@ spec:
           resources:
             requests: { cpu: 50m, memory: 96Mi }
             limits: { cpu: 300m, memory: 192Mi }
-          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false }
+          securityContext: { runAsNonRoot: true, runAsUser: 1000, allowPrivilegeEscalation: false }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -56,7 +56,7 @@ spec:
           resources:
             requests: { cpu: 50m, memory: 96Mi }
             limits: { cpu: 300m, memory: 192Mi }
-          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false }
+          securityContext: { runAsNonRoot: true, runAsUser: 1000, allowPrivilegeEscalation: false }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -76,7 +76,7 @@ spec:
           resources:
             requests: { cpu: 50m, memory: 96Mi }
             limits: { cpu: 300m, memory: 192Mi }
-          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false }
+          securityContext: { runAsNonRoot: true, runAsUser: 1000, allowPrivilegeEscalation: false }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -96,7 +96,7 @@ spec:
           resources:
             requests: { cpu: 50m, memory: 96Mi }
             limits: { cpu: 300m, memory: 192Mi }
-          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false }
+          securityContext: { runAsNonRoot: true, runAsUser: 1000, allowPrivilegeEscalation: false }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -116,7 +116,7 @@ spec:
           resources:
             requests: { cpu: 50m, memory: 96Mi }
             limits: { cpu: 300m, memory: 192Mi }
-          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false }
+          securityContext: { runAsNonRoot: true, runAsUser: 1000, allowPrivilegeEscalation: false }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -136,7 +136,7 @@ spec:
           resources:
             requests: { cpu: 50m, memory: 96Mi }
             limits: { cpu: 300m, memory: 192Mi }
-          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false }
+          securityContext: { runAsNonRoot: true, runAsUser: 1000, allowPrivilegeEscalation: false }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -156,7 +156,7 @@ spec:
           resources:
             requests: { cpu: 50m, memory: 96Mi }
             limits: { cpu: 300m, memory: 192Mi }
-          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false }
+          securityContext: { runAsNonRoot: true, runAsUser: 1000, allowPrivilegeEscalation: false }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -176,7 +176,7 @@ spec:
           resources:
             requests: { cpu: 50m, memory: 96Mi }
             limits: { cpu: 300m, memory: 192Mi }
-          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false }
+          securityContext: { runAsNonRoot: true, runAsUser: 1000, allowPrivilegeEscalation: false }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -187,14 +187,18 @@ spec:
   template:
     metadata: { labels: { app: agentops } }
     spec:
+      securityContext: { fsGroup: 1000 }
       containers:
         - name: agentops
           image: registry/agentops:abc1234
           ports: [{ containerPort: 8000 }]
+          env: [{ name: TRACE_DIR, value: /app/traces }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
+          volumeMounts: [{ name: traces, mountPath: /app/traces }]
           resources:
             requests: { cpu: 50m, memory: 96Mi }
             limits: { cpu: 300m, memory: 192Mi }
-          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false }
+          securityContext: { runAsNonRoot: true, runAsUser: 1000, allowPrivilegeEscalation: false }
+      volumes: [{ name: traces, emptyDir: {} }]
 ---

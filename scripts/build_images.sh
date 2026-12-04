@@ -4,19 +4,20 @@
 set -euo pipefail
 
 TAG="${1:-$(git rev-parse --short HEAD)}"
+PREFIX="${2:-registry}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-modules="$(python - <<'PY'
+modules="$(python - <<'PY' | tr -d '\r'
 from pathlib import Path
 print("\n".join(sorted(path.parent.name for path in Path("services").glob("*/Dockerfile"))))
 PY
 )"
 
 for module in $modules; do
-  image="registry/${module}:${TAG}"
+  image="${PREFIX}/${module}:${TAG}"
   echo "==> build ${image}"
   docker build --pull -f "services/${module}/Dockerfile" -t "$image" .
 done
 
-echo "built $(echo "$modules" | wc -w) images at tag ${TAG}"
+echo "built $(echo "$modules" | wc -w) images at tag ${TAG} under ${PREFIX}"

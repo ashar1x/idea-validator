@@ -34,6 +34,11 @@ one system is down.
 5. **A contract checker replaces the cluster in CI.** `jobs/validate_manifests.py`
    proves the static delivery contract (workload, Service, image tag, probes,
    non-root, compose, Dockerfile) without Docker or a cluster.
+6. **The registry prefix is a parameter, defaulting to `registry`.** The
+   checked-in manifests keep that placeholder, so the contract checker is
+   unchanged. A local run can pass `localhost:5000` (or set Jenkins'
+   `IMAGE_PREFIX`) to push and deploy the exact same tag through a local
+   registry.
 
 ## Consequences
 
