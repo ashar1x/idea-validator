@@ -60,6 +60,7 @@ class HybridKnowledgeBase:
         self._chunks: list[IndexedChunk] = []
         self._df: Counter[str] = Counter()
         self._ngram_df: Counter[str] = Counter()
+        self._postings: dict[str, list[tuple[int, float]]] = {}
         self._avg_len: float = 1.0
         self._last_ingested_at: str | None = None
         if snapshot_path is not None and snapshot_path.exists():
@@ -121,7 +122,8 @@ class HybridKnowledgeBase:
         self._avg_len = sum(len(item[3]) for item in tokenized) / total_docs
 
         chunks: list[IndexedChunk] = []
-        for _card, chunk, search_text, toks, grams in tokenized:
+        postings: dict[str, list[tuple[int, float]]] = {}
+        for idx, (_card, chunk, search_text, toks, grams) in enumerate(tokenized):
             tf = Counter(toks)
             # Vector representation blends sublinear word TF-IDF + char 3-gram TF-IDF
             weighted: dict[str, float] = {}
@@ -133,6 +135,8 @@ class HybridKnowledgeBase:
                 weighted[f"g:{gram}"] = 0.35 * (1.0 + math.log(freq)) * idf
             norm = math.sqrt(sum(v * v for v in weighted.values())) or 1.0
             vec = {k: v / norm for k, v in weighted.items()}
+            for key, val in vec.items():
+                postings.setdefault(key, []).append((idx, val))
 
             chunks.append(
                 IndexedChunk(
@@ -151,6 +155,7 @@ class HybridKnowledgeBase:
                 )
             )
         self._chunks = chunks
+        self._postings = postings
         self._last_ingested_at = datetime.now(timezone.utc).isoformat()
 
     def _query_vector(self, query: str) -> dict[str, float]:
@@ -205,23 +210,34 @@ class HybridKnowledgeBase:
         mode: Literal["bm25", "vector", "hybrid"] = "hybrid",
     ) -> list[EvidenceItem]:
         flt = filters or SearchFilters()
-        candidates = [c for c in self._chunks if self._matches_filters(c, flt)]
-        if not candidates:
-            return []
-
+        has_filters = any((flt.source, flt.niche, flt.after, flt.before))
         q_tokens = _tokens(query)
         q_vec = self._query_vector(query)
         q_lower = query.strip().lower()
 
-        bm25_raw = [self._bm25(q_tokens, c) for c in candidates]
+        vec_scores: dict[int, float] = {}
+        for key, q_val in q_vec.items():
+            for chunk_idx, doc_val in self._postings.get(key, ()):
+                vec_scores[chunk_idx] = vec_scores.get(chunk_idx, 0.0) + q_val * doc_val
+
+        candidate_indices = list(vec_scores.keys()) if vec_scores else list(range(len(self._chunks)))
+        if has_filters:
+            candidate_indices = [
+                idx for idx in candidate_indices if self._matches_filters(self._chunks[idx], flt)
+            ]
+        if not candidate_indices:
+            return []
+
+        bm25_raw = [self._bm25(q_tokens, self._chunks[idx]) for idx in candidate_indices]
         max_bm25 = max(bm25_raw) if bm25_raw else 1.0
         if max_bm25 <= 0:
             max_bm25 = 1.0
 
         scored: list[tuple[float, IndexedChunk]] = []
-        for idx, chunk in enumerate(candidates):
-            bm25_norm = bm25_raw[idx] / max_bm25
-            vec_sim = sum(v * chunk.vec.get(k, 0.0) for k, v in q_vec.items())
+        for pos, chunk_idx in enumerate(candidate_indices):
+            chunk = self._chunks[chunk_idx]
+            bm25_norm = bm25_raw[pos] / max_bm25
+            vec_sim = vec_scores.get(chunk_idx, 0.0)
             if mode == "bm25":
                 final = bm25_norm
             elif mode == "vector":
