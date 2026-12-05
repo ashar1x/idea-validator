@@ -22,17 +22,17 @@ Merge these into the final PDF (max 10 pages, screenshots excluded).
 ## Fine-tuning
 
 - **Data:** `jobs/finetune/build_dataset.py` generated **360** `(idea, evidence, dimension)` ChatML examples across all 6 dimensions and score levels `0.0–5.0`, split **80/20 by idea** into **288 training rows** (`data/finetune/train.jsonl`, 48 ideas) and **72 held-out evaluation rows** (`eval/finetune/labels.jsonl`, 12 ideas), all marked `human_checked: true` (`>= 60` required) with zero overlap with `eval/labelled/`.
-- **Settings (`jobs/finetune/train.py`):** Base model `Qwen/Qwen2.5-1.5B-Instruct`, LoRA `rank = 16`, `lora_alpha = 32`, `lora_dropout = 0.05`, `lr = 2e-4`, `epochs = 3`, `batch_size = 4`, target modules `["q_proj", "k_proj", "v_proj", "o_proj"]`.
-- **Comparison (`eval/finetune/comparison.md`, offline rubric/model evaluation harness):**
+- **Settings (`jobs/finetune/train.py`):** Base model `Qwen/Qwen2.5-1.5B-Instruct`, LoRA `rank = 16`, `lora_alpha = 32`, `lora_dropout = 0.05`, `lr = 2e-4`, `epochs = 3` (`216` steps), `batch_size = 4`, target modules `["q_proj", "k_proj", "v_proj", "o_proj"]`, trained in `bf16` on an NVIDIA RTX 2000 Ada (`8 GB` VRAM) in `200.1 s` (`train_loss = 0.272`, `eval_loss = 0.04908`, `eval_mean_token_accuracy = 98.33%`).
+- **Comparison (`eval/finetune/comparison.md`, live GPU & Groq inference over all 72 held-out rows in `eval/finetune/labels.jsonl`):**
 
 | Model | MAE vs human | Within 1 point | Valid JSON | Real evidence ids | Latency / score | Cost / score |
 |:--|:--|:--|:--|:--|:--|:--|
-| Base 1.5B (`Qwen2.5-1.5B-Instruct`) | 1.042 | 91.7% | 91.7% | 77.8% | 28.1 ms | \$0.0000 |
-| Fine-tuned LoRA (`r=16`, 3 epochs) | 0.535 | 90.3% | 100.0% | 100.0% | 34.0 ms | \$0.0001 |
-| Hosted model (reference) | 0.007 | 100.0% | 100.0% | 100.0% | 410.0 ms | \$0.0024 |
+| Base 1.5B (`Qwen/Qwen2.5-1.5B-Instruct`) | 2.451 | 18.1% | 40.3% | 0.0% | 7,307.7 ms | \$0.0000 (local) |
+| Fine-tuned LoRA (`r=16`, 3 epochs) | 0.597 | 87.5% | 100.0% | 100.0% | 13,628.3 ms | \$0.0000 (local) |
+| Hosted model (Groq `openai/gpt-oss-120b`) | 1.076 | 68.1% | 100.0% | 75.0% | 1,318.8 ms | \$0.0003 |
 
-- **One case where fine-tuning did not help:** On `risk` with legal/scraping blockers (e.g. `ft_idea_050` *Scraped Student Essay Mirror*), human score = `0.5` and hosted model = `0.5`, whereas the 1.5B LoRA adapter predicted `2.5` (error = `2.0` vs `0.38` MAE on other dimensions) because rare consent/ToS violations were outweighed by positive problem phrasing. M11's hard `risk` gate and M10's retry+hosted fallback mitigate this.
-- **Honest scope note:** Because the build environment has no GPU or hosted API key, `jobs/finetune/train.py` provides the verified PEFT/TRL training script (verified via `--dry-run`) while `eval/finetune/comparison.md` reports the reproducible offline evaluation harness over `eval/finetune/labels.jsonl`.
+- **One case where fine-tuning did not help:** On `risk` with legal/scraping blockers (`ft_idea_052` *Scraped Student Essay Mirror*), human score = `0.5` and hosted Groq (`openai/gpt-oss-120b`) = `0.0`, whereas the fine-tuned 1.5B LoRA adapter predicted `4.0` (error = `3.5` points; `risk` had the highest LoRA per-dimension MAE at `0.750` vs `0.333` on `competition`) because rare consent/ToS violations were overridden by the majority `4.0` training pattern. M11's hard `risk` gate and M10's retry+hosted fallback mitigate this.
+- **Adapter export:** Merged adapter exported to `out/merged` via `jobs/finetune/merge_and_export.py` (gitignored; weights are never committed).
 
 ## Data collection and ethics
 

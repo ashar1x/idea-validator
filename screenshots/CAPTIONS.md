@@ -16,7 +16,7 @@ One line each, matching `docs/SCREENSHOT_PLAN.md`. Capture at the checkpoint pri
 11. Dashboard — real AgentOps `/metrics` from 25 traced records: $0/verdict and 0% cache hits (no hosted model), per-agent latency, 0 fallbacks, 1 approval, 3 blocked injections.
 
 ## Aun (11)
-12. NetworkPolicy test — pending a Calico/Cilium cluster (`kind-rahbar` uses `kindnet`, which does not enforce NetworkPolicy).
+12. NetworkPolicy test — on Calico (`kind-idea-validator-netpol`), `deploy/scouts` internet egress is blocked (`Errno 101`), east-west to `tool-layer` succeeds (`200`), and `deploy/tool-layer` reaches the internet (`200`) (`12-networkpolicy.png`).
 13. Profile — live Gateway UI profile and budget parameter panel (`13-profile.png`).
 14. Discover results — live M7 niche trends and gaps feeding M8 Discover ideation (`14-discover.png`).
 15. Verdict card — live Gateway UI showing `GO` (`75.0 / 100`), gates, six dimension scores with evidence links, weights, confidence, and stability (`15-verdict-card.png`).
@@ -26,4 +26,4 @@ One line each, matching `docs/SCREENSHOT_PLAN.md`. Capture at the checkpoint pri
 19. Trace — append-only M13 JSONL trace recorded under one `run_id` from the live Gateway run (`19-trace.png`).
 20. Drift report — M6i ingestion freshness and coverage report over 1,560 cards across 4 sources and 12 niches (`20-drift.png`).
 21. Retrieval result — 20-query retrieval quality gate and measured `baseline.json` (`recall_at_5 = 1.0`) (`21-retrieval.png`).
-22. Fine-tuning comparison — M10t evaluation comparison across Base 1.5B, Fine-tuned LoRA, and Hosted model plus the `risk` failure case (`22-finetune.png`).
+22. Fine-tuning comparison — live evaluation of Base `Qwen2.5-1.5B-Instruct`, trained LoRA (`out/lora/adapter`), and Hosted Groq (`openai/gpt-oss-120b`) on 72 held-out rows plus `ft_idea_052` `risk` failure (`22-finetune.png`).
