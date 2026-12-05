@@ -9,6 +9,7 @@ WORKDIR /app
 COPY --from=build /install /usr/local
 COPY schemas/ ./schemas/
 COPY config/ ./config/
+COPY rubrics/ ./rubrics/
 COPY services/common/ ./services/common/
 COPY services/scorer/ ./services/scorer/
 USER app
