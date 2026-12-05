@@ -81,16 +81,16 @@ class RobotsPolicy:
                 if status == 200:
                     parser.parse(body.splitlines())
                 elif status in {401, 403}:
-                    parser.disallow_all = True
+                    parser.parse(["User-agent: *", "Disallow: /"])
                 else:
-                    parser.allow_all = True
+                    parser.parse([])
             else:
                 try:
                     parser.read()
                 except Exception:
                     # Official API endpoints often do not serve robots.txt; fail open
                     # only when unreadable after host allow-list validation.
-                    parser.allow_all = True
+                    parser.parse([])
             entry = _RobotsEntry(parser=parser, expires_at=now + self.ttl_s)
             self._cache[origin] = entry
         return bool(entry.parser.can_fetch(user_agent, url))

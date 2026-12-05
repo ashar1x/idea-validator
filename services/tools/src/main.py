@@ -135,8 +135,9 @@ def create_app(
             raise HTTPException(status_code=429, detail=str(exc)) from exc
 
         try:
+            merged_headers = {"User-Agent": USER_AGENT, **request.headers}
             status_code, content_type, raw_text = fetcher(
-                request.url, request.headers, request.timeout_s
+                request.url, merged_headers, request.timeout_s
             )
         except Exception as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc

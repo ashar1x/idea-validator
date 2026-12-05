@@ -33,7 +33,8 @@ class ToolsGatewayClient:
     """Routes all scout requests exclusively through M5 POST /fetch."""
 
     def __init__(self, tools_url: str | None = None, http_client: httpx.Client | None = None) -> None:
-        self.tools_url = (tools_url or os.getenv("TOOLS_URL", TOOLS_URL)).rstrip("/")
+        raw_url = tools_url if tools_url is not None else (os.getenv("TOOLS_URL") or TOOLS_URL)
+        self.tools_url = raw_url.rstrip("/")
         self._client = http_client
 
     def fetch_json(self, url: str, headers: dict[str, str] | None = None) -> dict[str, Any]:
