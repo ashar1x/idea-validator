@@ -110,7 +110,8 @@ class VersionedCache:
             try:
                 keys = list(self._client.scan_iter(match=f"{prefix}*"))
                 if keys:
-                    removed += int(self._client.delete(*keys))
+                    deleted = self._client.delete(*keys)
+                    removed += len(keys) if deleted else 0
             except Exception:
                 pass
         with self._lock:

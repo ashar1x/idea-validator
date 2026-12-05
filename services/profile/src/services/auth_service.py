@@ -28,7 +28,8 @@ def _verify_password(password: str, stored: str) -> bool:
 class AuthService:
     def __init__(self, repo: ProfileRepository, secret: str | None = None) -> None:
         self.repo = repo
-        self._secret = (secret or os.getenv("SESSION_SECRET", "dev-session-secret")).encode("utf-8")
+        raw_secret = secret if secret is not None else (os.getenv("SESSION_SECRET") or "dev-session-secret")
+        self._secret = raw_secret.encode("utf-8")
 
     def _issue_token(self, user_id: str) -> str:
         sig = hmac.new(self._secret, user_id.encode("utf-8"), hashlib.sha256).hexdigest()[:24]
