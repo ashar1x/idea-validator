@@ -56,7 +56,33 @@ def read_trace(run_id: str) -> dict:
 
 @app.get("/drift")
 def drift() -> dict:
-    return {"status": "STUB", "note": "drift report needs real cards; not measured yet"}
+    report_path = Path(os.getenv("FRESHNESS_REPORT", "data/freshness_report.json"))
+    all_records = records()
+    verdict_counts: dict[str, int] = {}
+    for item in all_records:
+        if item.get("tool") == "evaluate":
+            label = str(item.get("output") or "").split()[0] or "UNKNOWN"
+            verdict_counts[label] = verdict_counts.get(label, 0) + 1
+    if not report_path.exists():
+        return {
+            "status": "partial",
+            "note": "freshness_report.json not found; showing traced verdict distribution only",
+            "verdict_distribution": verdict_counts,
+            "traced_verdicts": sum(verdict_counts.values()),
+        }
+    freshness = json.loads(report_path.read_text(encoding="utf-8"))
+    return {
+        "status": "ok",
+        "total_cards": freshness.get("total_cards", 0),
+        "total_chunks": freshness.get("total_chunks", 0),
+        "sources_count": freshness.get("sources_count", 0),
+        "by_source": freshness.get("by_source", {}),
+        "niches_count": freshness.get("niches_count", 0),
+        "oldest_date": freshness.get("oldest_date"),
+        "newest_date": freshness.get("newest_date"),
+        "verdict_distribution": verdict_counts,
+        "traced_verdicts": sum(verdict_counts.values()),
+    }
 
 
 def records() -> list[dict[str, Any]]:
