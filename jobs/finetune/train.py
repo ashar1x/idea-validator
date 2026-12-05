@@ -46,14 +46,14 @@ def train_lora(
 ) -> None:
     """Run LoRA fine-tuning via transformers + peft + trl (requires GPU runtime)."""
     try:
+        import torch  # type: ignore[import-not-found]
         from datasets import Dataset  # type: ignore[import-not-found]
         from peft import LoraConfig  # type: ignore[import-not-found]
         from transformers import (  # type: ignore[import-not-found]
             AutoModelForCausalLM,
             AutoTokenizer,
-            TrainingArguments,
         )
-        from trl import SFTTrainer  # type: ignore[import-not-found]
+        from trl import SFTConfig, SFTTrainer  # type: ignore[import-not-found]
     except ImportError as exc:
         raise RuntimeError(
             "LoRA training requires GPU dependencies: pip install transformers peft trl datasets accelerate bitsandbytes"
@@ -66,12 +66,16 @@ def train_lora(
         tokenizer.pad_token = tokenizer.eos_token
 
     def format_row(row: dict[str, Any]) -> dict[str, str]:
-        return {"text": tokenizer.apply_chat_template(row["messages"], tokenize=False)}
+        return {"text": str(tokenizer.apply_chat_template(row["messages"], tokenize=False))}
 
     train_ds = Dataset.from_list([format_row(r) for r in train_rows])
     eval_ds = Dataset.from_list([format_row(r) for r in eval_rows])
 
-    model = AutoModelForCausalLM.from_pretrained(base_model, device_map="auto")
+    use_bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+    dtype = torch.bfloat16 if use_bf16 else torch.float16
+    model = AutoModelForCausalLM.from_pretrained(base_model, dtype=dtype, device_map="auto")
+    model.enable_input_require_grads()
+
     peft_cfg = LoraConfig(
         r=rank,
         lora_alpha=rank * 2,
@@ -80,15 +84,20 @@ def train_lora(
         task_type="CAUSAL_LM",
         target_modules=DEFAULT_CONFIG["target_modules"],
     )
-    args = TrainingArguments(
+    args = SFTConfig(
         output_dir=str(out_dir),
         num_train_epochs=epochs,
         per_device_train_batch_size=batch_size,
+        per_device_eval_batch_size=batch_size,
         learning_rate=lr,
         eval_strategy="epoch",
         save_strategy="epoch",
         logging_steps=10,
-        fp16=True,
+        bf16=use_bf16,
+        fp16=not use_bf16,
+        gradient_checkpointing=True,
+        max_length=DEFAULT_CONFIG["max_seq_length"],
+        dataset_text_field="text",
         report_to="none",
     )
     trainer = SFTTrainer(
@@ -96,6 +105,7 @@ def train_lora(
         args=args,
         train_dataset=train_ds,
         eval_dataset=eval_ds,
+        processing_class=tokenizer,
         peft_config=peft_cfg,
     )
     trainer.train()

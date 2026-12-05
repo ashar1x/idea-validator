@@ -7,6 +7,7 @@ import logging
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -18,6 +19,63 @@ from services.scorer.src.rubrics import extract_features, load_rubric, rubric_ve
 logger = logging.getLogger("scorer.m10")
 
 RawPredictFn = Callable[[ScoreRequest, dict[str, Any], dict[str, Any], str], str]
+_LOCAL_MODEL_CACHE: dict[str, tuple[Any, Any]] = {}
+
+
+def _load_local_hf_model(model_path: str) -> tuple[Any, Any]:
+    if model_path in _LOCAL_MODEL_CACHE:
+        return _LOCAL_MODEL_CACHE[model_path]
+    import torch  # type: ignore[import-not-found]
+    from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore[import-not-found]
+
+    tok = AutoTokenizer.from_pretrained(model_path)
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    dtype = torch.bfloat16 if (torch.cuda.is_available() and torch.cuda.is_bf16_supported()) else torch.float16
+    mdl = AutoModelForCausalLM.from_pretrained(
+        model_path,
+        dtype=dtype,
+        device_map="auto" if torch.cuda.is_available() else None,
+    )
+    mdl.eval()
+    _LOCAL_MODEL_CACHE[model_path] = (mdl, tok)
+    return mdl, tok
+
+
+def _infer_local_hf(
+    model_path: str,
+    request: ScoreRequest,
+    rubric_data: dict[str, Any],
+    features: dict[str, Any],
+    rubric_version: str,
+) -> str:
+    import torch  # type: ignore[import-not-found]
+
+    mdl, tok = _load_local_hf_model(model_path)
+    dim = str(rubric_data["dimension"])
+    ev_lines = " ".join(
+        f"[{e.evidence_id}] {e.quote} ({e.source})" for e in request.evidence[:5]
+    ) or "No retrieved evidence."
+    prof = request.profile
+    prof_summary = (
+        f"Profile hours={prof.hours_per_week * prof.weeks_available * prof.team_size}h, skills={prof.skills}."
+        if prof
+        else "Profile hours=120h."
+    )
+    messages = [
+        {"role": "system", "content": f"Score the idea on {dim} using rubric {rubric_version}. Reply with JSON only."},
+        {"role": "user", "content": f"IDEA: {request.idea} {prof_summary} EVIDENCE: {ev_lines}"},
+    ]
+    prompt = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    inputs = tok(prompt, return_tensors="pt").to(mdl.device)
+    with torch.no_grad():
+        out_ids = mdl.generate(**inputs, max_new_tokens=160, do_sample=False, pad_token_id=tok.pad_token_id)
+    gen = out_ids[0][inputs["input_ids"].shape[1] :]
+    raw = str(tok.decode(gen, skip_special_tokens=True)).strip()
+    parsed = json.loads(raw)
+    parsed.setdefault("features", features)
+    parsed.setdefault("model", os.getenv("SCORER_MODEL_NAME", "qwen2.5-1.5b-lora@v2"))
+    return json.dumps(parsed)
 
 
 @dataclass
@@ -34,7 +92,7 @@ def _default_local_model_raw(
     features: dict[str, Any],
     rubric_version: str,
 ) -> str:
-    """Call configured local LoRA container or calibrated local rubric scorer."""
+    """Call configured local LoRA container, merged HF weights, or calibrated local scorer."""
     model_url = os.getenv("MODEL_SERVER_URL", "").strip()
     if model_url:
         with httpx.Client(timeout=10.0) as client:
@@ -49,6 +107,10 @@ def _default_local_model_raw(
             )
             resp.raise_for_status()
             return resp.text
+
+    model_path = os.getenv("SCORER_MODEL_PATH", "").strip()
+    if model_path and Path(model_path).exists():
+        return _infer_local_hf(model_path, request, rubric_data, features, rubric_version)
 
     dim = str(rubric_data["dimension"])
     n_sources = int(features.get("n_sources", 0))
@@ -99,14 +161,73 @@ def _default_hosted_fallback(
 ) -> str:
     """Hosted fallback model invoked only after primary retry fails."""
     hosted_url = os.getenv("HOSTED_MODEL_URL", "").strip()
+    api_key = os.getenv("HOSTED_MODEL_API_KEY", "").strip()
     if hosted_url:
+        headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         with httpx.Client(timeout=15.0) as client:
             resp = client.post(
                 f"{hosted_url.rstrip('/')}/score",
                 json=request.model_dump(mode="json"),
+                headers=headers,
             )
             resp.raise_for_status()
             return resp.text
+
+    if api_key:
+        ev_text = " ".join(f"[{e.evidence_id}] {e.quote}" for e in request.evidence[:5]) or "None"
+        anchors = rubric_data.get("anchors", {})
+        prompt = (
+            f"Score the idea on {rubric_data['dimension']} (0 to 5, step 0.5) using rubric {rubric_version}. "
+            f"Rubric anchors (higher is ALWAYS better for the student): {json.dumps(anchors)}. "
+            f"Reply with valid JSON containing keys dimension, score, confidence, evidence_ids, reason, rubric_version. "
+            f"Only cite evidence_ids from: {[e.evidence_id for e in request.evidence[:5]]}. "
+            f"IDEA: {request.idea}\nEVIDENCE: {ev_text}"
+        )
+        if api_key.startswith("gsk_"):
+            groq_model = os.getenv("HOSTED_GROQ_MODEL", "openai/gpt-oss-120b")
+            with httpx.Client(timeout=25.0) as client:
+                resp = client.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                    json={
+                        "model": groq_model,
+                        "temperature": 0,
+                        "response_format": {"type": "json_object"},
+                        "messages": [
+                            {"role": "system", "content": "You are a strict rubric scorer. Output JSON only."},
+                            {"role": "user", "content": prompt},
+                        ],
+                    },
+                )
+                resp.raise_for_status()
+                text = resp.json()["choices"][0]["message"]["content"]
+                parsed = json.loads(text)
+                parsed.setdefault("dimension", str(rubric_data["dimension"]))
+                parsed.setdefault("rubric_version", rubric_version)
+                parsed.setdefault("features", features)
+                parsed["model"] = groq_model
+                return json.dumps(parsed)
+
+        # Support Google Gemini generateContent when HOSTED_MODEL_API_KEY is a Gemini key
+        gemini_model = os.getenv("HOSTED_GEMINI_MODEL", "gemini-2.0-flash")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{gemini_model}:generateContent?key={api_key}"
+        with httpx.Client(timeout=20.0) as client:
+            resp = client.post(
+                url,
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"responseMimeType": "application/json"},
+                },
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = json.loads(text)
+            parsed.setdefault("dimension", str(rubric_data["dimension"]))
+            parsed.setdefault("rubric_version", rubric_version)
+            parsed.setdefault("features", features)
+            parsed["model"] = gemini_model
+            return json.dumps(parsed)
 
     raw = json.loads(_default_local_model_raw(request, rubric_data, features, rubric_version))
     raw["model"] = os.getenv("HOSTED_MODEL_NAME", "hosted-fallback@v1")

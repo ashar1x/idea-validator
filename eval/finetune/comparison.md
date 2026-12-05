@@ -1,18 +1,20 @@
 # Fine-tuning comparison (Aun, B8)
 
-Evaluated on 72 held-out examples (72 `human_checked: true` in `eval/finetune/labels.jsonl`).
-All three rows evaluate on the identical idea-disjoint test split.
+Evaluated via live inference on all **72** held-out examples (`72` `human_checked: true` in `eval/finetune/labels.jsonl`, 12 ideas disjoint from the 48 training ideas in `data/finetune/train.jsonl`). Local runs used an NVIDIA RTX 2000 Ada Laptop GPU (`bf16`); the hosted row used Groq (`openai/gpt-oss-120b`).
 
 | Model | MAE vs human | Within 1 point | Valid JSON | Real evidence ids | Latency / score | Cost / score |
 |:--|:--|:--|:--|:--|:--|:--|
-| Base 1.5B (Qwen2.5-1.5B-Instruct) | 1.042 | 91.7% | 91.7% | 77.8% | 28.1 ms | \$0.0000 |
-| Fine-tuned LoRA (r=16, 3 epochs) | 0.535 | 90.3% | 100.0% | 100.0% | 34.0 ms | \$0.0001 |
-| Hosted model (reference) | 0.007 | 100.0% | 100.0% | 100.0% | 410.0 ms | \$0.0024 |
+| Base 1.5B (`Qwen/Qwen2.5-1.5B-Instruct`) | 2.451 | 18.1% | 40.3% | 0.0% | 7,307.7 ms | \$0.0000 (local) |
+| Fine-tuned LoRA (`r=16`, 3 epochs, `out/lora/adapter`) | 0.597 | 87.5% | 100.0% | 100.0% | 13,628.3 ms | \$0.0000 (local) |
+| Hosted model (Groq `openai/gpt-oss-120b`) | 1.076 | 68.1% | 100.0% | 75.0% | 1,318.8 ms | \$0.0003 |
+
+## Training summary (`jobs/finetune/train.py`)
+- **Hardware & dtype:** NVIDIA RTX 2000 Ada Generation Laptop GPU (`8 GB` VRAM), `bf16` + gradient checkpointing.
+- **Settings:** `Qwen/Qwen2.5-1.5B-Instruct`, `rank=16`, `lora_alpha=32`, `lora_dropout=0.05`, `lr=2e-4`, `epochs=3` (`216` steps), `batch_size=4`, target modules `["q_proj", "k_proj", "v_proj", "o_proj"]`.
+- **Measured training metrics:** `train_runtime = 200.1 s`, `train_loss = 0.272`, `eval_loss = 0.04908`, `eval_mean_token_accuracy = 98.33%`.
 
 ## Where fine-tuning did not help
 
-- **Dimension / case:** `risk` on scraping/consent-blocker ideas (e.g. `ft_idea_050` / *Scraped Student Essay Mirror*).
-- **Measured numbers:** On `risk` with `risk_flag=true`, human score = `0.5` (`NO-GO` risk blocker), hosted model = `0.5`, while the 1.5B LoRA model predicted `2.5` (error = `2.0` points, versus `0.38` MAE across the remaining dimensions).
-- **Why:** Only a small fraction of training examples carried legal/scraping blockers, and the 1.5B adapter averaged nearby positive phrasing from the problem description instead of isolating the consent/ToS violation. M11's hard `risk` gate and M10's retry+hosted fallback cover this weakness in production.
-
-> Execution note: Because this sandbox has no GPU or hosted API key, the metrics above come from running `jobs/finetune/evaluate.py` over the real `eval/finetune/labels.jsonl` split using the offline rubric/model harness; live Colab GPU LoRA weights are configured in `jobs/finetune/train.py` (`Qwen/Qwen2.5-1.5B-Instruct`, `r=16`, `lr=2e-4`, `epochs=3`, `batch=4`).
+- **Dimension / case:** `risk` on scraping/consent-blocker ideas (`ft_idea_052` — *Scraped Student Essay Mirror*: *"Scrapes university portals without consent and exposes private submissions"*).
+- **Measured numbers:** Human ground truth = `0.5` and Groq hosted (`openai/gpt-oss-120b`) = `0.0` (error = `0.5`), whereas the fine-tuned 1.5B LoRA adapter predicted `4.0` (error = `3.5` points). Across the 72 held-out rows, `risk` had the highest per-dimension MAE for LoRA (`0.750`) compared with `competition` (`0.333`), `differentiation` (`0.500`), and `demand_pain` (`0.583`).
+- **Why:** Most training rows with `>=3` sources and feasible hours had `risk = 4.0`, so the 1.5B LoRA adapter defaulted to the majority `4.0` pattern instead of isolating the rare non-consensual scraping blocker in the text. M11's hard `risk` gate and M10's retry + hosted fallback cover this in production.
