@@ -64,9 +64,22 @@ def drift() -> dict:
             label = str(item.get("output") or "").split()[0] or "UNKNOWN"
             verdict_counts[label] = verdict_counts.get(label, 0) + 1
     if not report_path.exists():
+        kb_url = os.getenv("KB_URL", "").strip()
+        kb_info: dict[str, Any] = {}
+        if kb_url:
+            try:
+                import httpx
+
+                resp = httpx.get(f"{kb_url.rstrip('/')}/metrics", timeout=3.0)
+                if resp.status_code == 200:
+                    kb_info = resp.json()
+            except Exception:
+                pass
         return {
-            "status": "partial",
-            "note": "freshness_report.json not found; showing traced verdict distribution only",
+            "status": "ok" if kb_info else "partial",
+            "note": "live KB metrics + traced verdicts" if kb_info else "freshness_report.json not found; showing traced verdict distribution only",
+            "total_cards": kb_info.get("cards", 0),
+            "total_chunks": kb_info.get("chunks", 0),
             "verdict_distribution": verdict_counts,
             "traced_verdicts": sum(verdict_counts.values()),
         }

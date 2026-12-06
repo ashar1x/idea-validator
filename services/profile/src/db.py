@@ -20,6 +20,13 @@ def resolve_database_url(database_url: str | None = None) -> str:
     url = database_url or os.getenv("DATABASE_URL", "")
     if url:
         return url
+    pg_host = os.getenv("POSTGRES_HOST", "").strip()
+    if pg_host:
+        user = os.getenv("POSTGRES_USER", "agentops")
+        pwd = os.getenv("POSTGRES_PASSWORD", "change-me")
+        db = os.getenv("POSTGRES_DB", "agentops")
+        port = os.getenv("POSTGRES_PORT", "5432")
+        return f"postgresql://{user}:{pwd}@{pg_host}:{port}/{db}"
     return f"sqlite:///{DEFAULT_SQLITE_PATH}"
 
 

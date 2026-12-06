@@ -27,6 +27,7 @@ REGISTRY = "registry"
 DEPLOYMENT_MODULE = {"tool-layer": "tools"}
 # Infrastructure workloads that are not application modules.
 INFRA_DEPLOYMENTS = {"redis"}
+INFRA_SERVICES = INFRA_DEPLOYMENTS | {"postgres"}
 
 
 def module_dirs(services_dir: Path = SERVICES_DIR) -> list[str]:
@@ -182,7 +183,7 @@ def validate_documents(
                     f"{service_file}: Service/{workload} selector does not match the pod labels"
                 )
 
-    for name in sorted(set(services) - known):
+    for name in sorted(set(services) - (expected | INFRA_SERVICES)):
         errors.append(f"Service/{name} has no matching module in services/")
 
     if "postgres" not in statefulsets:

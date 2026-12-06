@@ -8,7 +8,7 @@ from typing import Any
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 
 from services.common.app import make_app
 
@@ -137,6 +137,33 @@ def drift() -> dict:
 
 @app.get("/ops-metrics")
 def ops_metrics() -> dict:
+    return _proxy(AGENTOPS_URL, "/metrics", label="agentops")
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard() -> HTMLResponse:
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            r = client.get(f"{AGENTOPS_URL}/dashboard")
+            r.raise_for_status()
+            return HTMLResponse(r.text)
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail=f"agentops unavailable: {exc}") from exc
+
+
+@app.get("/dashboard.css")
+def dashboard_css() -> Response:
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            r = client.get(f"{AGENTOPS_URL}/dashboard.css")
+            r.raise_for_status()
+            return Response(r.text, media_type="text/css")
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail=f"agentops unavailable: {exc}") from exc
+
+
+@app.get("/metrics")
+def agentops_metrics_proxy() -> dict:
     return _proxy(AGENTOPS_URL, "/metrics", label="agentops")
 
 
