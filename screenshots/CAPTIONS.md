@@ -16,14 +16,14 @@ One line each, matching `docs/SCREENSHOT_PLAN.md`. Capture at the checkpoint pri
 11. Dashboard — real AgentOps `/metrics` from 25 traced records: $0/verdict and 0% cache hits (no hosted model), per-agent latency, 0 fallbacks, 1 approval, 3 blocked injections.
 
 ## Aun (11)
-12. NetworkPolicy test — a non-M5 pod cannot reach the internet while M5 succeeds.
-13. Profile — the saved student profile drives later recommendations.
-14. Discover results — ranked ideas each show a verdict and a short reason.
-15. Verdict card — verdict, gates, six scored dimensions with evidence links, weights, confidence and stability.
-16. Challenge — the critic re-checks a claim against evidence and defends or removes it.
-17. What-if version 2 — applying a concrete change recomputes a stable GO.
-18. INSUFFICIENT EVIDENCE — the card names the missing evidence and does not guess.
-19. Trace — one run id links every agent step, tool call and model call.
-20. Drift report — freshness, niche coverage and verdict-distribution shift after ingestion.
-21. Retrieval result — the 20-query gate returns ranked cards with evidence ids and filters.
-22. Fine-tuning comparison — base, fine-tuned and hosted results plus the failure case.
+12. NetworkPolicy test — on Calico (`kind-idea-validator-netpol`), `deploy/scouts` internet egress is blocked (`Errno 101`), east-west to `tool-layer` succeeds (`200`), and `deploy/tool-layer` reaches the internet (`200`) (`12-networkpolicy.png`).
+13. Profile — live Gateway UI profile and budget parameter panel (`13-profile.png`).
+14. Discover results — live M7 niche trends and gaps feeding M8 Discover ideation (`14-discover.png`).
+15. Verdict card — live Gateway UI showing `GO` (`75.0 / 100`), gates, six dimension scores with evidence links, weights, confidence, and stability (`15-verdict-card.png`).
+16. Challenge — live M12 `/check` and M11 `/verdict` applying an evidence-backed competition objection (`16-challenge.png`).
+17. What-if version 2 — live M11 `POST /whatif` proposing the smallest change to reach a stable `GO` (`17-whatif-v2.png`).
+18. INSUFFICIENT EVIDENCE — live Gateway UI validating `idea_thin_evidence` and refusing to guess (`18-insufficient.png`).
+19. Trace — append-only M13 JSONL trace recorded under one `run_id` from the live Gateway run (`19-trace.png`).
+20. Drift report — M6i ingestion freshness and coverage report over 1,560 cards across 4 sources and 12 niches (`20-drift.png`).
+21. Retrieval result — 20-query retrieval quality gate and measured `baseline.json` (`recall_at_5 = 1.0`) (`21-retrieval.png`).
+22. Fine-tuning comparison — live evaluation of Base `Qwen2.5-1.5B-Instruct`, trained LoRA (`out/lora/adapter`), and Hosted Groq (`openai/gpt-oss-120b`) on 72 held-out rows plus `ft_idea_052` `risk` failure (`22-finetune.png`).
