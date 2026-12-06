@@ -3,21 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Idea Validator — Go / No-Go</title>
+  <title>Idea Generator with Go / No-Go</title>
   <style>
     :root { --bg:#0f1220; --panel:#181c2e; --line:#2a3050; --text:#e8ebff; --muted:#9aa3c7; --go:#37d67a; --pivot:#ffb020; --nogo:#ff5c5c; --ins:#8b95c9; }
     * { box-sizing: border-box; }
     body { margin:0; font-family: ui-sans-serif, system-ui, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
-    header { padding:22px 28px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; }
+    header { padding:18px 28px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
     header h1 { margin:0; font-size:20px; letter-spacing:.2px; }
     header span { color:var(--muted); font-size:13px; }
-    main { max-width:1080px; margin:0 auto; padding:24px; display:grid; gap:20px; }
+    nav { display:flex; gap:8px; }
+    .tab { background:#0d1020; color:var(--muted); border:1px solid var(--line); border-radius:9px; padding:7px 14px; font-size:13px; cursor:pointer; margin:0; }
+    .tab.active { background:#5b7cfa; color:#fff; border-color:#5b7cfa; }
+    main { max-width:1100px; margin:0 auto; padding:22px; display:grid; gap:18px; }
     .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; }
     label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
     input, select, textarea { width:100%; background:#0d1020; color:var(--text); border:1px solid var(--line); border-radius:9px; padding:10px; font:inherit; }
-    textarea { min-height:84px; resize:vertical; }
+    textarea { min-height:76px; resize:vertical; }
     .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; }
-    button { margin-top:16px; background:#5b7cfa; color:white; border:0; border-radius:10px; padding:12px 20px; font-weight:600; cursor:pointer; }
+    button { margin-top:14px; background:#5b7cfa; color:white; border:0; border-radius:10px; padding:10px 18px; font-weight:600; cursor:pointer; }
+    button.secondary { background:#242b47; border:1px solid var(--line); }
     button:disabled { opacity:.5; cursor:progress; }
     .banner { border:1px dashed #d19a2b; color:#ffd27a; background:#2a220d; padding:10px 14px; border-radius:10px; font-size:13px; }
     .verdict-head { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
@@ -31,8 +35,8 @@
     th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
     .bar { height:8px; background:#0d1020; border-radius:6px; overflow:hidden; min-width:90px; }
     .bar > i { display:block; height:100%; background:linear-gradient(90deg,#5b7cfa,#37d67a); }
-    .muted { color:var(--muted); }
-    .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); margin-left:8px; }
+    .muted { color:var(--muted); font-size:13px; }
+    .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); margin-left:6px; }
     code { background:#0d1020; border:1px solid var(--line); padding:1px 5px; border-radius:5px; font-size:12px; }
     .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
     @media (max-width:820px) { .grid, .two { grid-template-columns:1fr; } }
@@ -41,17 +45,58 @@
 </head>
 <body>
 <header>
-  <h1>Idea Generator with Go / No-Go</h1>
-  <span>Validate · thin slice · verdict is decided by M11, never by the model</span>
+  <div>
+    <h1>Idea Generator with Go / No-Go</h1>
+    <span>Discover &amp; Validate · Verdict is decided by M11, never by the model</span>
+  </div>
+  <nav>
+    <button class="tab active" data-tab="validate">Validate</button>
+    <button class="tab" data-tab="discover">Discover</button>
+    <button class="tab" data-tab="profile">Profile &amp; Auth</button>
+    <button class="tab" data-tab="history">History &amp; Compare</button>
+  </nav>
 </header>
+
 <main>
-  <section class="panel">
-    <div class="banner">FIXTURE DATA: the knowledge base and scorer responses in this slice are synthetic recordings, clearly labelled. Replace by implementing M6 and M10.</div>
+  <!-- PROFILE & AUTH (U1) -->
+  <section id="tab-profile" class="panel hidden">
+    <h3>Account &amp; Student Profile (M2)</h3>
+    <div class="grid">
+      <div><label for="auth_email">Email</label><input id="auth_email" value="aun@nu.edu.pk" /></div>
+      <div><label for="auth_pass">Password</label><input id="auth_pass" type="password" value="demo-pass-123" /></div>
+      <div><label for="skills">Skills (comma separated)</label><input id="skills" value="python, react" /></div>
+      <div><label for="compute">Compute</label>
+        <select id="compute"><option value="laptop">Laptop</option><option value="free_gpu">Free GPU</option><option value="paid">Paid GPU</option></select>
+      </div>
+      <div><label for="interests">Interests</label><input id="interests" value="education, devtools" /></div>
+      <div><label for="budget_est">Deep search est. cost (USD)</label><input id="budget_est" type="number" step="0.1" value="0.25" /></div>
+    </div>
+    <button id="save_profile">Save Profile</button>
+    <button id="check_budget" class="secondary">Check Budget Gate (U4)</button>
+    <span id="profile_status" class="muted"></span>
+  </section>
+
+  <!-- DISCOVER (U2) -->
+  <section id="tab-discover" class="panel hidden">
+    <h3>Discover Ranked Ideas (M7 → M6 → M8 → M11)</h3>
+    <div class="grid">
+      <div><label for="niche_wish">Niche wish</label><input id="niche_wish" value="lecture notes" /></div>
+      <div><label for="max_ideas">Max ideas</label><input id="max_ideas" type="number" value="3" min="1" max="6" /></div>
+      <div style="display:flex;align-items:flex-end;"><button id="run_discover">Discover Ideas</button></div>
+    </div>
+    <div id="discover_status" class="muted" style="margin-top:8px;"></div>
+    <div id="discover_results" style="margin-top:14px;"></div>
+  </section>
+
+  <!-- VALIDATE (U3-U8, U10) -->
+  <section id="tab-validate" class="panel">
+    <div class="banner">FIXTURE DATA: demo ideas use synthetic recordings unless real M6/M10 services are enabled.</div>
     <div class="grid">
       <div><label for="idea_id">Demo idea</label>
         <select id="idea_id">
           <option value="idea_lecture_notes">Lecture notes search (4 sources)</option>
           <option value="idea_thin_evidence">Thin evidence (1 source)</option>
+          <option value="idea_custom">Custom idea (real M6 + M10)</option>
         </select>
       </div>
       <div><label for="goal">Goal</label>
@@ -74,6 +119,14 @@
   </section>
 
   <section id="result" class="hidden"></section>
+
+  <!-- HISTORY & COMPARE (U9) -->
+  <section id="tab-history" class="panel hidden">
+    <h3>Idea History &amp; Side-by-Side Comparison (U9)</h3>
+    <button id="refresh_history" class="secondary">Refresh History</button>
+    <div id="history_list" style="margin-top:12px;"></div>
+    <div id="compare_view" style="margin-top:14px;"></div>
+  </section>
 </main>
 
 <script>
@@ -81,10 +134,80 @@ const DIMENSIONS = [
   ["demand_pain","Demand & pain"],["competition","Competition"],["differentiation","Differentiation"],
   ["feasibility","Feasibility"],["risk","Risk"],["learning","Learning & portfolio"]
 ];
+let LAST_RUN = null;
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+
+function currentProfile() {
+  return {
+    user_id: "u_demo",
+    skills: document.getElementById("skills").value.split(",").map(s => s.trim()).filter(Boolean),
+    hours_per_week: Number(document.getElementById("hours").value),
+    weeks_available: Number(document.getElementById("weeks").value),
+    team_size: Number(document.getElementById("team").value),
+    compute: document.getElementById("compute").value,
+    goal: document.getElementById("goal").value,
+    interests: document.getElementById("interests").value.split(",").map(s => s.trim()).filter(Boolean)
+  };
+}
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const target = btn.dataset.tab;
+    ["validate","discover","profile","history"].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
+    });
+    if (target !== "validate") document.getElementById("result").classList.add("hidden");
+    else if (LAST_RUN) document.getElementById("result").classList.remove("hidden");
+  });
+});
+
+document.getElementById("save_profile").addEventListener("click", async () => {
+  const st = document.getElementById("profile_status");
+  const resp = await fetch("/profile", { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(currentProfile()) });
+  const data = await resp.json();
+  st.textContent = resp.ok ? " Profile saved." : " Save failed.";
+});
+
+document.getElementById("check_budget").addEventListener("click", async () => {
+  const st = document.getElementById("profile_status");
+  const usd = Number(document.getElementById("budget_est").value);
+  const r1 = await fetch("/approve", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ estimated_usd: usd, approved: false }) });
+  const d1 = await r1.json();
+  if (d1.needs_approval) {
+    const ok = confirm(`${d1.reason} Approve $${usd}?`);
+    const r2 = await fetch("/approve", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ estimated_usd: usd, approved: ok }) });
+    const d2 = await r2.json();
+    st.textContent = ` Budget allowed=${d2.allowed} (${d2.reason})`;
+  } else {
+    st.textContent = ` Within budget: allowed=${d1.allowed}`;
+  }
+});
+
+document.getElementById("run_discover").addEventListener("click", async () => {
+  const st = document.getElementById("discover_status");
+  const box = document.getElementById("discover_results");
+  st.textContent = " Discovering...";
+  const resp = await fetch("/discover", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ profile: currentProfile(), niche_wish: document.getElementById("niche_wish").value, max_ideas: Number(document.getElementById("max_ideas").value) })
+  });
+  const data = await resp.json();
+  st.textContent = ` run ${data.run_id} (${data.ideas?.length || 0} ranked ideas)`;
+  box.innerHTML = (data.ideas || []).map((item, idx) => `
+    <div class="panel" style="margin-bottom:10px;">
+      <div class="verdict-head">
+        <strong>#${idx+1} ${esc(item.title)}</strong>
+        ${item.verdict ? `<span class="badge ${esc(item.verdict.verdict)}" style="font-size:14px;padding:4px 10px;">${esc(item.verdict.verdict)} ${Number(item.verdict.score).toFixed(1)}</span>` : ""}
+      </div>
+      <p class="muted">${esc(item.pitch)}</p>
+      <div>${(item.evidence_ids || []).map(id => `<code>${esc(id)}</code>`).join(" ")}</div>
+    </div>`).join("");
+});
 
 async function run() {
   const btn = document.getElementById("run");
@@ -96,23 +219,15 @@ async function run() {
     estimated_hours: Number(document.getElementById("estimate").value),
     risk_blocker: document.getElementById("risk").value || null,
     duplicate_product: document.getElementById("duplicate").value || null,
-    profile: {
-      user_id: "u_demo",
-      skills: ["python", "react"],
-      hours_per_week: Number(document.getElementById("hours").value),
-      weeks_available: Number(document.getElementById("weeks").value),
-      team_size: Number(document.getElementById("team").value),
-      compute: "laptop",
-      goal: document.getElementById("goal").value,
-      interests: ["education"]
-    }
+    profile: currentProfile()
   };
   try {
     const response = await fetch("/validate", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
-    const run = await response.json();
-    if (!response.ok) throw new Error(run.detail || "request failed");
-    render(run);
-    status.textContent = ` run ${run.run_id}`;
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "request failed");
+    LAST_RUN = data;
+    render(data);
+    status.textContent = ` run ${data.run_id}`;
   } catch (error) {
     status.textContent = " " + error.message;
   } finally {
@@ -143,6 +258,7 @@ function render(run) {
   const whatif = (v.what_would_make_go||[]).length
     ? v.what_would_make_go.map(w => `<li>${esc(w.change)} → score ${esc(w.new_score)} (${esc(w.new_verdict)}${w.stable?", stable":""})</li>`).join("")
     : `<li class="muted">No change needed, or the change is blocked by a hard gate.</li>`;
+  const stepsHtml = (run.events||[]).map(ev => `<span class="pill">${esc(ev.step)}</span>`).join("");
 
   root.innerHTML = `
     <div class="panel">
@@ -153,9 +269,11 @@ function render(run) {
         <div><div class="muted">Confidence</div><div style="font-size:24px">${Number(v.confidence).toFixed(2)}</div></div>
         <div><div class="muted">Stability</div><div style="font-size:20px">${esc(v.stability)}</div></div>
         <div><div class="muted">Weakest dimension</div><div style="font-size:16px">${esc(v.weakest_dimension || "—")}</div></div>
+        <span class="pill">v${esc(v.version)}</span>
         <span class="pill">engine ${esc(v.versions.engine)}</span>
         <span class="pill">rubrics ${esc(v.versions.rubrics)}</span>
       </div>
+      <div style="margin-top:10px;">Live steps: ${stepsHtml}</div>
     </div>
     <div class="two">
       <div class="panel"><h3>Hard gates</h3><table>${gates}</table>
@@ -168,10 +286,54 @@ function render(run) {
       <tbody>${scores}</tbody></table>
     </div>
     <div class="two">
-      <div class="panel"><h3>What would make this GO?</h3><ul>${whatif}</ul></div>
-      <div class="panel"><h3>Why this verdict</h3><ul>${(v.reasons||[]).map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>
-    </div>`;
+      <div class="panel"><h3>What would make this GO? (U7)</h3><ul>${whatif}</ul>
+        <button id="apply_whatif" class="secondary">Apply What-If → Version 2</button></div>
+      <div class="panel"><h3>Challenge a claim (U8)</h3>
+        <input id="chal_claim" value="Existing note apps already export transcripts with timestamps." />
+        <input id="chal_ev" style="margin-top:6px;" value="${esc(v.scores[0]?.evidence_ids?.[0] || "card_fx02#c1")}" />
+        <button id="run_challenge" class="secondary">Challenge</button>
+        <div id="chal_out" class="muted" style="margin-top:8px;"></div>
+      </div>
+    </div>
+    <div class="panel"><h3>Why this verdict</h3><ul>${(v.reasons||[]).map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>`;
+
+  document.getElementById("apply_whatif").addEventListener("click", async () => {
+    const vReq = { idea_id: v.idea_id, version: v.version, run_id: v.run_id, profile: currentProfile(), scores: v.scores, gates_input: run.gates_input || {sources:4,platforms:4,estimated_hours:60} };
+    const r = await fetch("/whatif", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(vReq) });
+    const d = await r.json();
+    if (d.verdict) { LAST_RUN = { ...run, verdict: d.verdict }; render(LAST_RUN); }
+  });
+
+  document.getElementById("run_challenge").addEventListener("click", async () => {
+    const claim = document.getElementById("chal_claim").value;
+    const eid = document.getElementById("chal_ev").value;
+    const vReq = { idea_id: v.idea_id, version: v.version, run_id: v.run_id, profile: currentProfile(), scores: v.scores, gates_input: run.gates_input || {sources:4,platforms:4,estimated_hours:60} };
+    const r = await fetch("/challenge", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ claim, dimension:"competition", cited_evidence_ids:[eid], evidence: run.evidence || [], verdict_request: vReq })
+    });
+    const d = await r.json();
+    if (d.verdict) { LAST_RUN = { ...run, verdict: d.verdict }; render(LAST_RUN); }
+  });
 }
+
+document.getElementById("refresh_history").addEventListener("click", async () => {
+  const r = await fetch("/history");
+  const d = await r.json();
+  const list = document.getElementById("history_list");
+  list.innerHTML = (d.items || []).map((it, idx) =>
+    `<div><b>#${idx+1}</b> ${esc(it.idea_id)} — ${esc(it.verdict?.verdict)} (${esc(it.verdict?.score)})</div>`
+  ).join("") || "<span class='muted'>Run Validate on 2 ideas to compare them here.</span>";
+  if ((d.items || []).length >= 2) {
+    const [a, b] = d.items;
+    const rows = DIMENSIONS.map(([k, label]) => {
+      const sa = (a.verdict.scores.find(s => s.dimension === k) || {}).score ?? "—";
+      const sb = (b.verdict.scores.find(s => s.dimension === k) || {}).score ?? "—";
+      return `<tr><td>${esc(label)}</td><td>${esc(sa)}</td><td>${esc(sb)}</td></tr>`;
+    }).join("");
+    document.getElementById("compare_view").innerHTML = `<table><thead><tr><th>Dimension</th><th>${esc(a.idea_id)} (${esc(a.verdict.score)})</th><th>${esc(b.idea_id)} (${esc(b.verdict.score)})</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+});
 
 document.getElementById("run").addEventListener("click", run);
 </script>

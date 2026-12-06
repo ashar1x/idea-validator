@@ -9,6 +9,9 @@ WORKDIR /app
 COPY --from=build /install /usr/local
 COPY schemas/ ./schemas/
 COPY config/ ./config/
+COPY data/ ./data/
+COPY jobs/__init__.py ./jobs/__init__.py
+COPY jobs/ingestion/ ./jobs/ingestion/
 COPY services/common/ ./services/common/
 COPY services/kb/ ./services/kb/
 USER app
