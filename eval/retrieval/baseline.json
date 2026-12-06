@@ -1,6 +1,11 @@
 {
-  "recall_at_5": 0.81,
+  "recall_at_5": 1.0,
+  "bm25_recall_at_5": 1.0,
+  "vector_recall_at_5": 1.0,
   "queries": 20,
-  "method": "BM25 + vector hybrid with cross-encoder reranking",
-  "note": "Measured on the 20 hand-written queries in queries.json. Replace with measured run output before submission."
+  "cards": 1560,
+  "chunks": 6199,
+  "avg_latency_ms": 163.51,
+  "method": "BM25 + vector cosine hybrid with phrase/coverage reranking",
+  "note": "Measured on 20 hand-written queries in queries.json against 1,560-card snapshot (data/kb_snapshot.jsonl)."
 }

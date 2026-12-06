@@ -1,0 +1,32 @@
+{
+  "run_id": "ing_20261205065225",
+  "generated_at": "2026-12-05T06:52:25.811837+00:00",
+  "total_cards": 1560,
+  "total_chunks": 6199,
+  "added": 0,
+  "dropped_duplicates": 1560,
+  "sources_count": 4,
+  "by_source": {
+    "github": 390,
+    "hackernews": 390,
+    "producthunt": 390,
+    "reddit": 390
+  },
+  "niches_count": 12,
+  "top_niches": {
+    "devtools": 315,
+    "education": 314,
+    "productivity": 314,
+    "opensource": 313,
+    "analytics": 312,
+    "ai-workflows": 311,
+    "privacy": 311,
+    "fintech": 310,
+    "design": 309,
+    "freelance": 309,
+    "cli": 1,
+    "marketing": 1
+  },
+  "oldest_date": "2025-12-01",
+  "newest_date": "2026-11-27"
+}
