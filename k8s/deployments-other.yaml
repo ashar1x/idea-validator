@@ -11,6 +11,14 @@ spec:
         - name: orchestrator
           image: registry/orchestrator:abc1234
           ports: [{ containerPort: 8000 }]
+          env:
+            - { name: KB_URL, value: "http://kb:8000" }
+            - { name: VALIDATORS_URL, value: "http://validators:8000" }
+            - { name: VERDICT_URL, value: "http://verdict:8000" }
+            - { name: AGENTOPS_URL, value: "http://agentops:8000" }
+            - { name: CRITIC_URL, value: "http://critic:8000" }
+            - { name: ANALYST_URL, value: "http://analyst:8000" }
+            - { name: IDEATION_URL, value: "http://ideation:8000" }
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
           resources:
@@ -31,6 +39,10 @@ spec:
         - name: profile
           image: registry/profile:abc1234
           ports: [{ containerPort: 8000 }]
+          envFrom: [{ secretRef: { name: db-secret } }]
+          env:
+            - { name: POSTGRES_HOST, value: "postgres" }
+            - { name: REDIS_URL, value: "redis://redis:6379/0" }
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
           resources:
@@ -51,6 +63,8 @@ spec:
         - name: scouts
           image: registry/scouts:abc1234
           ports: [{ containerPort: 8000 }]
+          env:
+            - { name: TOOLS_URL, value: "http://tool-layer:8000" }
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
           resources:
@@ -71,11 +85,11 @@ spec:
         - name: kb
           image: registry/kb:abc1234
           ports: [{ containerPort: 8000 }]
-          readinessProbe: { httpGet: { path: /ready, port: 8000 } }
-          livenessProbe: { httpGet: { path: /health, port: 8000 } }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, initialDelaySeconds: 5, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 15, periodSeconds: 10 }
           resources:
-            requests: { cpu: 50m, memory: 96Mi }
-            limits: { cpu: 300m, memory: 192Mi }
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { cpu: 1000m, memory: 1Gi }
           securityContext: { runAsNonRoot: true, runAsUser: 1000, allowPrivilegeEscalation: false }
 ---
 apiVersion: apps/v1
@@ -111,6 +125,11 @@ spec:
         - name: ideation
           image: registry/ideation:abc1234
           ports: [{ containerPort: 8000 }]
+          env:
+            - { name: KB_URL, value: "http://kb:8000" }
+            - { name: ANALYST_URL, value: "http://analyst:8000" }
+            - { name: CRITIC_URL, value: "http://critic:8000" }
+            - { name: AGENTOPS_URL, value: "http://agentops:8000" }
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
           resources:
@@ -131,6 +150,8 @@ spec:
         - name: validators
           image: registry/validators:abc1234
           ports: [{ containerPort: 8000 }]
+          env:
+            - { name: SCORER_URL, value: "http://scorer:8000" }
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
           resources:
@@ -166,6 +187,7 @@ spec:
   selector: { matchLabels: { app: critic } }
   template:
     metadata: { labels: { app: critic } }
+  
     spec:
       containers:
         - name: critic
@@ -192,7 +214,9 @@ spec:
         - name: agentops
           image: registry/agentops:abc1234
           ports: [{ containerPort: 8000 }]
-          env: [{ name: TRACE_DIR, value: /app/traces }]
+          env:
+            - { name: TRACE_DIR, value: /app/traces }
+            - { name: KB_URL, value: "http://kb:8000" }
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
           volumeMounts: [{ name: traces, mountPath: /app/traces }]

@@ -1,9 +1,7 @@
 # Development only. Deployment target is Kubernetes (see k8s/).
 #
 # Every service listens on 8000 inside the compose network; only the gateway
-# publishes a host port. The thin slice is:
-#   gateway -> orchestrator -> kb (FIXTURE) -> critic -> validators (FIXTURE)
-#           -> verdict -> agentops
+# publishes a host port.
 services:
   postgres:
     image: postgres:16-alpine
@@ -23,7 +21,9 @@ services:
     ports: ["8000:8000"]
     environment:
       ORCHESTRATOR_URL: http://orchestrator:8000
-    depends_on: [orchestrator]
+      PROFILE_URL: http://profile:8000
+      AGENTOPS_URL: http://agentops:8000
+    depends_on: [orchestrator, profile, agentops]
 
   orchestrator:
     build: { context: ., dockerfile: services/orchestrator/Dockerfile }
@@ -33,13 +33,18 @@ services:
       VERDICT_URL: http://verdict:8000
       AGENTOPS_URL: http://agentops:8000
       CRITIC_URL: http://critic:8000
-    depends_on: [kb, validators, verdict, agentops, critic]
+      ANALYST_URL: http://analyst:8000
+      IDEATION_URL: http://ideation:8000
+    depends_on: [kb, validators, verdict, agentops, critic, analyst, ideation]
 
   kb:
     build: { context: ., dockerfile: services/kb/Dockerfile }
 
   validators:
     build: { context: ., dockerfile: services/validators/Dockerfile }
+    environment:
+      SCORER_URL: http://scorer:8000
+    depends_on: [scorer]
 
   verdict:
     build: { context: ., dockerfile: services/verdict/Dockerfile }
@@ -53,21 +58,35 @@ services:
   critic:
     build: { context: ., dockerfile: services/critic/Dockerfile }
 
-  # ---------------------------------------------------------------------------
-  # Remaining services: buildable skeletons. Their modules are Aun's (M2, M4,
-  # M5, M6i, M8, M10) and are STUBs until he implements them.
-  # ---------------------------------------------------------------------------
   profile:
     build: { context: ., dockerfile: services/profile/Dockerfile }
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: idea_validator
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      REDIS_URL: redis://redis:6379/0
     depends_on: [postgres, redis]
+
   scouts:
     build: { context: ., dockerfile: services/scouts/Dockerfile }
+    environment:
+      TOOLS_URL: http://tools:8000
+
   tools:
     build: { context: ., dockerfile: services/tools/Dockerfile }
+
   analyst:
     build: { context: ., dockerfile: services/analyst/Dockerfile }
+
   ideation:
     build: { context: ., dockerfile: services/ideation/Dockerfile }
+    environment:
+      KB_URL: http://kb:8000
+      ANALYST_URL: http://analyst:8000
+      CRITIC_URL: http://critic:8000
+      AGENTOPS_URL: http://agentops:8000
+
   scorer:
     build: { context: ., dockerfile: services/scorer/Dockerfile }
 

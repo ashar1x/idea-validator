@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+import time
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -12,6 +14,21 @@ from services.profile.src.repositories import IdeaRepository, ProfileRepository
 from services.profile.src.routes import build_auth_router, build_ideas_router, build_profiles_router
 from services.profile.src.services import AuthService, IdeaService, ProfileService
 
+logger = logging.getLogger(__name__)
+
+
+def _create_tables_with_retry(db: DatabaseManager, attempts: int = 10, delay_s: float = 2.0) -> None:
+    """Retry table initialization when backing database is still starting up."""
+    for attempt in range(1, attempts + 1):
+        try:
+            db.create_all()
+            return
+        except Exception as exc:
+            if attempt >= attempts or db.engine.dialect.name == "sqlite":
+                raise
+            logger.warning("Database not ready (attempt %d/%d): %s", attempt, attempts, exc)
+            time.sleep(delay_s)
+
 
 def create_app(
     database_url: str | None = None,
@@ -20,7 +37,7 @@ def create_app(
 ) -> FastAPI:
     db = DatabaseManager(database_url=database_url)
     if auto_create_tables:
-        db.create_all()
+        _create_tables_with_retry(db)
     cache = VersionedCache(redis_url=redis_url)
 
     profile_repo = ProfileRepository(db)
